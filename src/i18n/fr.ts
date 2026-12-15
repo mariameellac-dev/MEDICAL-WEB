@@ -1,0 +1,68 @@
+/**
+ * Textes d'interface en français.
+ * Ajouter une langue : créer en.ts avec la même structure, l'enregistrer dans index.ts,
+ * puis préfixer les routes par /[lang] – aucune refonte des composants nécessaire.
+ */
+export const fr = {
+  nav: {
+    home: "Accueil",
+    specialties: "Spécialités",
+    team: "Équipe médicale",
+    hours: "Horaires et accès",
+    advice: "Conseils santé",
+    contact: "Contact",
+  },
+  cta: {
+    book: "Prendre rendez-vous",
+    call: "Appeler",
+    whatsapp: "WhatsApp",
+    directions: "Itinéraire",
+    readMore: "Lire l'article",
+    seeAll: "Tout voir",
+    bookWith: "Prendre rendez-vous",
+  },
+  common: {
+    emergency: "Urgences 24 h/24",
+    menu: "Menu",
+    close: "Fermer",
+    legal: "Mentions légales",
+    privacy: "Politique de confidentialité",
+    followUs: "Suivez-nous",
+    openMaps: "Voir sur Google Maps",
+    consultationDays: "Jours de consultation",
+    exams: "Consultations et examens",
+    doctors: "Médecins",
+    published: "Publié le",
+    previous: "Précédent",
+    next: "Suivant",
+  },
+  booking: {
+    title: "Prendre rendez-vous",
+    step1: "Spécialité et médecin",
+    step2: "Date et heure",
+    step3: "Vos coordonnées",
+    chooseSpecialty: "Choisissez une spécialité",
+    chooseDoctor: "Choisissez un médecin",
+    chooseDay: "Choisissez un jour",
+    chooseTime: "Choisissez une heure",
+    noSlot: "Aucun créneau libre ce jour-là.",
+    noSlotMonth: "Aucun créneau disponible sur les 30 prochains jours. Appelez-nous pour être reçu.",
+    lastName: "Nom",
+    firstName: "Prénom",
+    phone: "Téléphone",
+    phoneHint: "Format ivoirien : 07 58 30 87 81 ou +225 07 58 30 87 81",
+    email: "Email (facultatif)",
+    emailHint: "Pour recevoir la confirmation par email",
+    reason: "Motif de la consultation (facultatif)",
+    reasonHint: "Restez bref : aucune information médicale détaillée n'est nécessaire.",
+    consent: "J'accepte que mes coordonnées soient utilisées pour gérer mon rendez-vous, conformément à la",
+    confirm: "Confirmer le rendez-vous",
+    confirming: "Confirmation…",
+    confirmedTitle: "Rendez-vous confirmé",
+    confirmedText: "Vous allez recevoir une confirmation par WhatsApp",
+    manageLink: "Gérer mon rendez-vous (annuler ou reporter)",
+    change: "Modifier",
+  },
+};
+
+export type Dictionary = typeof fr;

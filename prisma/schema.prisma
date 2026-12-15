@@ -1,0 +1,216 @@
+// Modèle de données – Société Médicale de Songon (cf. CDC §4.5)
+// En local : SQLite. En production : changer provider en "postgresql" et DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Specialty {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  summary         String   @default("")
+  description     String   @default("")
+  exams           String   @default("") // un examen par ligne
+  icon            String   @default("stethoscope")
+  image           String?  // photo de la carte (accueil, page Spécialités)
+  order           Int      @default(0)
+  featured        Boolean  @default(true)
+  metaTitle       String?
+  metaDescription String?
+  doctors         Doctor[]
+  appointments    Appointment[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Doctor {
+  id               String           @id @default(cuid())
+  slug             String           @unique
+  name             String
+  title            String           @default("Dr")
+  photo            String?
+  bio              String           @default("")
+  consultDuration  Int              @default(30) // minutes
+  active           Boolean          @default(true)
+  order            Int              @default(0)
+  specialties      Specialty[]
+  schedules        Schedule[]
+  unavailabilities Unavailability[]
+  appointments     Appointment[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+// Plage horaire hebdomadaire. weekday : 0 = dimanche … 6 = samedi. Heures "HH:MM" (Africa/Abidjan = UTC)
+model Schedule {
+  id        String @id @default(cuid())
+  doctorId  String
+  doctor    Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  weekday   Int
+  startTime String
+  endTime   String
+
+  @@index([doctorId, weekday])
+}
+
+// Indisponibilité : congés, gardes, jours fériés. doctorId null = toute la clinique.
+model Unavailability {
+  id        String   @id @default(cuid())
+  doctorId  String?
+  doctor    Doctor?  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  startAt   DateTime
+  endAt     DateTime
+  reason    String   @default("") // motif interne, jamais affiché publiquement
+  createdAt DateTime @default(now())
+
+  @@index([startAt, endAt])
+}
+
+// status : CONFIRMED | HONORED | NO_SHOW | CANCELLED
+// channel : ONLINE | MANUAL
+model Appointment {
+  id             String         @id @default(cuid())
+  doctorId       String
+  doctor         Doctor         @relation(fields: [doctorId], references: [id])
+  specialtyId    String?
+  specialty      Specialty?     @relation(fields: [specialtyId], references: [id], onDelete: SetNull)
+  startAt        DateTime
+  endAt          DateTime
+  lastName       String
+  firstName      String
+  phone          String
+  email          String?
+  reason         String?
+  status         String         @default("CONFIRMED")
+  channel        String         @default("ONLINE")
+  cancelToken    String         @unique
+  // Verrou anti double réservation : "doctorId|ISO" tant que le RDV est actif, null sinon.
+  slotKey        String?        @unique
+  consent        Boolean        @default(false)
+  reminderSentAt DateTime?
+  anonymizedAt   DateTime?
+  createdById    String?
+  notifications  Notification[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([doctorId, startAt])
+  @@index([startAt])
+}
+
+// type : CONFIRMATION | REMINDER | CANCELLATION | RESCHEDULE | NEW_BOOKING
+// channel : EMAIL | WHATSAPP | SMS
+// status : SENT | FAILED | SKIPPED | SIMULATED
+model Notification {
+  id            String       @id @default(cuid())
+  appointmentId String?
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  type          String
+  channel       String
+  status        String
+  providerId    String?
+  error         String?
+  createdAt     DateTime     @default(now())
+
+  @@index([createdAt])
+}
+
+// role : ADMIN | SECRETARY
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  role         String     @default("SECRETARY")
+  passwordHash String
+  active       Boolean    @default(true)
+  lastLoginAt  DateTime?
+  auditLogs    AuditLog[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String // CREATE | UPDATE | CANCEL | DELETE | STATUS | LOGIN ...
+  entity    String
+  entityId  String?
+  details   String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  success   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+model Article {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  title           String
+  image           String?
+  excerpt         String    @default("")
+  content         String    @default("")
+  published       Boolean   @default(true)
+  publishedAt     DateTime  @default(now())
+  metaTitle       String?
+  metaDescription String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// Horaires affichés par service (page Horaires et accès)
+model ServiceHours {
+  id      String @id @default(cuid())
+  service String
+  hours   String // texte libre, une ligne par créneau
+  note    String @default("")
+  order   Int    @default(0)
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  author    String
+  text      String
+  rating    Int      @default(5)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  message   String
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// Balises title / meta description éditables par page
+model PageSeo {
+  id          String @id @default(cuid())
+  path        String @unique
+  label       String
+  title       String
+  description String
+}
+
+// Paramètres clé / valeur (contacts, délais, canaux…)
+model Setting {
+  key   String @id
+  value String
+}
