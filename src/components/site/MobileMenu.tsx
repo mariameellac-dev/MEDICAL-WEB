@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { MenuIcon, PhoneIcon, XIcon } from "@/components/icons";
 import { t } from "@/i18n";
 
@@ -40,8 +41,10 @@ export function MobileMenu({ items, phone }: { items: { href: string; label: str
         {open ? <XIcon size={24} /> : <MenuIcon size={24} />}
         <span className="sr-only">{open ? t.common.close : t.common.menu}</span>
       </button>
-      {open && (
-        <div id="mobile-nav" className="fixed inset-x-0 top-20 bottom-0 z-40 overflow-y-auto bg-white sm:top-[7.25rem]">
+      {/* Rendu dans <body> : l'en-tête a un backdrop-filter, qui ferait de lui le repère
+          des éléments « fixed » (panneau de hauteur nulle sur iPhone / Safari). */}
+      {open && createPortal(
+        <div id="mobile-nav" className="fixed inset-x-0 top-20 bottom-0 z-[60] overflow-y-auto overscroll-contain bg-white shadow-[0_-1px_0_var(--color-line)] sm:top-[7.25rem] lg:hidden">
           <nav aria-label="Navigation mobile" className="container-page py-4">
             <ul className="divide-y divide-line">
               {items.map((it) => {
@@ -69,7 +72,8 @@ export function MobileMenu({ items, phone }: { items: { href: string; label: str
               </a>
             </div>
           </nav>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

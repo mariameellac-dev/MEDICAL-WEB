@@ -8,7 +8,16 @@ import { XIcon } from "@/components/icons";
  * Fenêtre modale de réservation (route interceptée /rendez-vous).
  * <dialog> natif : focus piégé, touche Échap, fond inerte. Fermer = revenir à la page d'origine.
  */
-export function BookingModal({ children, emergency }: { children: React.ReactNode; emergency: React.ReactNode }) {
+export function BookingModal({
+  children,
+  emergency,
+  closeHref,
+}: {
+  children: React.ReactNode;
+  emergency: React.ReactNode;
+  /** Accès direct à /rendez-vous : pas de page précédente sur le site, on ferme vers cette adresse. */
+  closeHref?: string;
+}) {
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -22,7 +31,7 @@ export function BookingModal({ children, emergency }: { children: React.ReactNod
     };
   }, []);
 
-  const close = () => router.back();
+  const close = () => (closeHref ? router.replace(closeHref, { scroll: false }) : router.back());
 
   return (
     <dialog

@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+prisma/*.db
+prisma/*.db-journal
+.next
+node_modules
+uploads
+backups
+*.tsbuildinfo

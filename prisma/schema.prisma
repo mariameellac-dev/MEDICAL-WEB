@@ -1,12 +1,12 @@
 // Modèle de données – Société Médicale de Songon (cf. CDC §4.5)
-// En local : SQLite. En production : changer provider en "postgresql" et DATABASE_URL.
+// Base Postgres (Prisma Postgres sur Vercel). DATABASE_URL vient de `vercel env pull`.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

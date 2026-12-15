@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "rappels-veille": { "schedule": "0 18 * * *", "timezone": "Africa/Abidjan", "path": "/api/cron/rappels", "requestMethod": "GET" },
+    "purge-donnees": { "schedule": "30 2 * * *", "timezone": "Africa/Abidjan", "path": "/api/cron/purge", "requestMethod": "GET" }
+  }
+}
