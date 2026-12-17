@@ -152,8 +152,61 @@ export const TikTokIcon = ({ size = 20, ...rest }: P) => (
   </svg>
 );
 
+export const FlaskIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M9 3h6M10 3v6.5L4.6 18.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9.5V3" />
+    <path d="M7.5 15h9" />
+  </Svg>
+);
+
+export const ScanIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+    <path d="M7 14c1.5-3 3-3 4.5 0s3 3 4.5 0" />
+  </Svg>
+);
+
+export const EarIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M6 9a6 6 0 1 1 12 0c0 3-2 4.2-3 5.5-.9 1.2-.8 2.5-1.6 3.6A3 3 0 0 1 8 16" />
+    <path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.4-1.4 1.8-1.6 3" />
+  </Svg>
+);
+
+export const BoneIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M17 10c.7-.7 1.7-.7 2.6-.4a2.4 2.4 0 0 0 1.2-4.4 2.4 2.4 0 0 0-4.4-1.2A2.5 2.5 0 0 1 16 6.6l-9.4 9.4a2.5 2.5 0 0 1-2.6.4 2.4 2.4 0 0 0-1.2 4.4 2.4 2.4 0 0 0 4.4 1.2c-.3-.9-.3-1.9.4-2.6Z" />
+  </Svg>
+);
+
+export const DropletIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 2.7S6 9.3 6 14a6 6 0 0 0 12 0c0-4.7-6-11.3-6-11.3Z" />
+    <path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5" />
+  </Svg>
+);
+
+export const MotherIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="11" cy="4.5" r="2" />
+    <path d="M11 7.5c-2 0-3 1.6-3 3.5v3l1.5 1V21M11 7.5c1.5 0 2.5 1 2.7 2.4A4 4 0 0 1 15 17h-2.5V21" />
+  </Svg>
+);
+
 export function SpecialtyIcon({ name, ...p }: P & { name: string }) {
   switch (name) {
+    case "flask":
+      return <FlaskIcon {...p} />;
+    case "scan":
+      return <ScanIcon {...p} />;
+    case "ear":
+      return <EarIcon {...p} />;
+    case "bone":
+      return <BoneIcon {...p} />;
+    case "droplet":
+      return <DropletIcon {...p} />;
+    case "mother":
+      return <MotherIcon {...p} />;
     case "baby":
       return <BabyIcon {...p} />;
     case "eye":
@@ -165,4 +218,4 @@ export function SpecialtyIcon({ name, ...p }: P & { name: string }) {
   }
 }
 
-export const SPECIALTY_ICONS = ["stethoscope", "baby", "eye", "heart"];
+export const SPECIALTY_ICONS = ["stethoscope", "baby", "eye", "heart", "mother", "flask", "scan", "ear", "bone", "droplet"];

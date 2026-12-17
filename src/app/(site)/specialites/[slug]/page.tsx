@@ -11,7 +11,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 const load = (slug: string) =>
   db.specialty.findUnique({
-    where: { slug },
+    where: { slug, published: true },
     include: {
       doctors: { where: { active: true }, orderBy: { order: "asc" }, include: { schedules: true } },
     },

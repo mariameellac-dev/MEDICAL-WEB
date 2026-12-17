@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { t } from "@/i18n";
-import { getSettings, telHref, waHref } from "@/lib/settings";
+import { getSettings, telHref, waDisplay, waHref } from "@/lib/settings";
 import { FacebookIcon, MailIcon, MapPinIcon, PhoneIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
 import { NAV } from "./Header";
 
@@ -19,7 +19,7 @@ export async function Footer() {
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.1fr_0.8fr_1.4fr_1fr] lg:gap-8">
         <div>
           <div className="flex items-center gap-3">
-            <Image src="/images/logo.png" alt="" width={56} height={56} className="size-14 rounded-full bg-white p-0.5" />
+            <Image src={s.logoUrl || "/images/logo.png"} unoptimized={!!s.logoUrl} alt="" width={56} height={56} className="size-14 rounded-full bg-white p-0.5" />
             <p className="font-bold leading-tight text-white">{s.clinicName}</p>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-white/70">{s.tagline}</p>
@@ -68,9 +68,16 @@ export async function Footer() {
                 <PhoneIcon size={18} className="mt-0.5 shrink-0" /> {s.phone}
               </a>
             </li>
+            {s.phone2 && (
+              <li>
+                <a href={telHref(s.phone2)} className="flex min-h-9 items-center gap-2.5 py-1 hover:text-sun-300">
+                  <PhoneIcon size={18} className="mt-0.5 shrink-0" /> {s.phone2}
+                </a>
+              </li>
+            )}
             <li>
               <a href={waHref(s.whatsapp)} target="_blank" rel="noopener noreferrer" className="flex min-h-9 items-center gap-2.5 py-1 hover:text-sun-300">
-                <WhatsAppIcon size={18} className="mt-0.5 shrink-0" /> WhatsApp
+                <WhatsAppIcon size={18} className="mt-0.5 shrink-0" /> {waDisplay(s.whatsapp)} (WhatsApp)
               </a>
             </li>
             <li>
@@ -93,10 +100,24 @@ export async function Footer() {
 
         <div>
           <p className="text-sm font-bold tracking-wide text-white uppercase">Urgences</p>
-          <p className="mt-4 text-sm text-white/70">Médecine générale ouverte 24 h/24 et 7 j/7.</p>
-          <a href={telHref(s.emergencyPhone)} className="btn mt-4 bg-white text-royal-900 hover:bg-sun-100">
-            <PhoneIcon size={18} /> {s.emergencyPhone}
-          </a>
+          <p className="mt-4 text-sm text-white/70">Médecine générale, maternité et laboratoire ouverts 24 h/24 et 7 j/7.</p>
+          <div className="mt-4 flex flex-col gap-2">
+            <a href={telHref(s.emergencyPhone)} className="btn bg-white text-royal-900 hover:bg-sun-100">
+              <PhoneIcon size={18} /> {s.emergencyPhone}
+            </a>
+            {s.phone2 && (
+              <a href={telHref(s.phone2)} className="btn bg-white text-royal-900 hover:bg-sun-100">
+                <PhoneIcon size={18} /> {s.phone2}
+              </a>
+            )}
+            <a href={waHref(s.whatsapp, "Bonjour, j'ai besoin d'aide.")} target="_blank" rel="noopener noreferrer" className="btn bg-[#25d366] text-white hover:bg-[#1ebe5a]">
+              <WhatsAppIcon size={18} /> {waDisplay(s.whatsapp)}
+            </a>
+          </div>
+          <div className="mt-6 flex items-center gap-3 rounded-xl bg-white p-3 text-royal-900">
+            <Image src="/images/ministere-sante.webp" alt="" width={120} height={120} className="size-14 shrink-0" />
+            <p className="text-xs leading-snug font-semibold">Ministère de la Santé, de l&apos;Hygiène Publique et de la Couverture Maladie Universelle</p>
+          </div>
         </div>
       </div>
       <div className="border-t border-white/10">

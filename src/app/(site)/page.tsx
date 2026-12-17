@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { getSettings, telHref } from "@/lib/settings";
+import { getSettings, telHref, waDisplay, waHref } from "@/lib/settings";
 import { clinicJsonLd, pageMetadata } from "@/lib/seo";
 import { formatDayMonth } from "@/lib/time";
 import { JsonLd } from "@/components/JsonLd";
@@ -8,7 +8,7 @@ import { SectionHeading, SpecialtyAvailability, SpecialtyCover } from "@/compone
 import { getSpecialtyInfo } from "@/lib/specialty-info";
 import { HeroSlideshow } from "@/components/site/HeroSlideshow";
 import { FindUs } from "@/components/site/FindUs";
-import { ArrowRightIcon, CalendarIcon, PhoneIcon } from "@/components/icons";
+import { ArrowRightIcon, CalendarIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { t } from "@/i18n";
 
 export const generateMetadata = () => pageMetadata("/");
@@ -16,7 +16,7 @@ export const generateMetadata = () => pageMetadata("/");
 export default async function HomePage() {
   const [s, specialties, articles] = await Promise.all([
     getSettings(),
-    db.specialty.findMany({ orderBy: { order: "asc" } }),
+    db.specialty.findMany({ where: { published: true }, orderBy: { order: "asc" } }),
     db.article.findMany({ where: { published: true, publishedAt: { lte: new Date() } }, orderBy: { publishedAt: "desc" }, take: 3 }),
   ]);
   const featured = specialties.filter((x) => x.featured);
@@ -58,11 +58,21 @@ export default async function HomePage() {
       <section className="bg-brand-600 text-white">
         <div className="container-page flex flex-col items-start gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-semibold">
-            Urgence médicale ? Le service de médecine générale vous reçoit à toute heure, même sans rendez-vous.
+            Urgence médicale ? Médecine générale, maternité et laboratoire vous reçoivent à toute heure, même sans rendez-vous.
           </p>
-          <a href={telHref(s.emergencyPhone)} className="btn shrink-0 bg-white text-brand-700 hover:bg-brand-50">
-            <PhoneIcon size={18} /> {s.emergencyPhone}
-          </a>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
+            <a href={telHref(s.emergencyPhone)} className="btn shrink-0 bg-white text-brand-700 hover:bg-brand-50">
+              <PhoneIcon size={18} /> {s.emergencyPhone}
+            </a>
+            {s.phone2 && (
+              <a href={telHref(s.phone2)} className="btn shrink-0 bg-white text-brand-700 hover:bg-brand-50">
+                <PhoneIcon size={18} /> {s.phone2}
+              </a>
+            )}
+            <a href={waHref(s.whatsapp, "Bonjour, j'ai besoin d'aide.")} target="_blank" rel="noopener noreferrer" className="btn shrink-0 bg-[#25d366] text-white hover:bg-[#1ebe5a]">
+              <WhatsAppIcon size={18} /> {waDisplay(s.whatsapp)}
+            </a>
+          </div>
         </div>
       </section>
 

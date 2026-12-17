@@ -49,6 +49,17 @@ export function ContactForm({ token }: { token: string }) {
         </div>
       </div>
       <div>
+        <label htmlFor="c-subject" className="label">Objet</label>
+        <select id="c-subject" name="subject" className="input" defaultValue="Renseignement">
+          <option>Renseignement</option>
+          <option>Rendez-vous</option>
+          <option>Documents et résultats</option>
+          <option>Facturation</option>
+          <option>Suggestion</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div>
         <label htmlFor="c-message" className="label">Message</label>
         <textarea id="c-message" name="message" rows={5} className="input" required aria-invalid={!!fe.message} aria-describedby={fe.message ? "e-message" : "h-message"} />
         {fe.message ? (

@@ -5,12 +5,13 @@ import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cache } from "react";
 import { db } from "./db";
+import { effectivePerms, isRole, type Perm, type Role } from "./permissions";
 
 export const SESSION_COOKIE = "sms_session";
 const SESSION_HOURS = 10;
 
-export type Role = "ADMIN" | "SECRETARY";
-export type SessionUser = { id: string; name: string; email: string; role: Role };
+export type { Role };
+export type SessionUser = { id: string; name: string; email: string; role: Role; perms: Perm[]; doctorId: string | null; notifSeenAt: Date | null };
 
 function secret() {
   const s = process.env.SESSION_SECRET;
@@ -60,7 +61,8 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
     if (!payload.sub) return null;
     const u = await db.user.findUnique({ where: { id: payload.sub } });
     if (!u || !u.active) return null;
-    return { id: u.id, name: u.name, email: u.email, role: u.role as Role };
+    const role: Role = isRole(u.role) ? u.role : "SECRETARY";
+    return { id: u.id, name: u.name, email: u.email, role, perms: effectivePerms(role, u.permissions), doctorId: u.doctorId, notifSeenAt: u.notifSeenAt };
   } catch {
     return null;
   }
@@ -72,10 +74,31 @@ export async function requireUser() {
   return u;
 }
 
+/** Super administrateur ou administrateur. */
 export async function requireAdmin() {
   const u = await requireUser();
-  if (u.role !== "ADMIN") redirect("/admin?refuse=1");
+  if (u.role !== "SUPERADMIN" && u.role !== "ADMIN") redirect("/admin?refuse=1");
   return u;
+}
+
+/** Vrai si l'utilisateur a la permission (ou l'une des permissions d'une liste). */
+export function can(u: SessionUser, p: Perm | Perm[]) {
+  return (Array.isArray(p) ? p : [p]).some((x) => u.perms.includes(x));
+}
+
+/** Bloque l'accès côté serveur si la permission manque (pages et actions). Une liste = l'une d'elles suffit. */
+export async function requirePerm(p: Perm | Perm[]) {
+  const u = await requireUser();
+  if (!can(u, p)) redirect("/admin?refuse=1");
+  return u;
+}
+
+/** Pour les actions : renvoie un message d'erreur au lieu de rediriger. */
+export async function checkPerm(p: Perm | Perm[]): Promise<{ ok: true; user: SessionUser; error?: undefined } | { ok: false; user?: undefined; error: string }> {
+  const u = await getCurrentUser();
+  if (!u) return { ok: false, error: "Session expirée : reconnectez-vous." };
+  if (!can(u, p)) return { ok: false, error: "Vous n'avez pas l'autorisation pour cette action." };
+  return { ok: true, user: u };
 }
 
 // ---- Limitation des tentatives de connexion (CDC §5) ----

@@ -21,9 +21,11 @@ model Specialty {
   image           String?  // photo de la carte (accueil, page Spécialités)
   order           Int      @default(0)
   featured        Boolean  @default(true)
+  published       Boolean  @default(true) // visible sur le site public
   metaTitle       String?
   metaDescription String?
   doctors         Doctor[]
+  services        Service[]
   appointments    Appointment[]
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -36,6 +38,9 @@ model Doctor {
   title            String           @default("Dr")
   photo            String?
   bio              String           @default("")
+  qualifications   String           @default("") // diplômes, un par ligne
+  phone            String?          // téléphone professionnel
+  email            String?
   consultDuration  Int              @default(30) // minutes
   active           Boolean          @default(true)
   order            Int              @default(0)
@@ -43,6 +48,8 @@ model Doctor {
   schedules        Schedule[]
   unavailabilities Unavailability[]
   appointments     Appointment[]
+  services         Service[]
+  users            User[]
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 }
@@ -67,12 +74,13 @@ model Unavailability {
   startAt   DateTime
   endAt     DateTime
   reason    String   @default("") // motif interne, jamais affiché publiquement
+  kind      String   @default("BLOCK") // BLOCK | BREAK | LEAVE | HOLIDAY | CLOSURE
   createdAt DateTime @default(now())
 
   @@index([startAt, endAt])
 }
 
-// status : CONFIRMED | HONORED | NO_SHOW | CANCELLED
+// status : PENDING | CONFIRMED | ARRIVED | HONORED (terminé) | NO_SHOW | CANCELLED
 // channel : ONLINE | MANUAL
 model Appointment {
   id             String         @id @default(cuid())
@@ -80,6 +88,10 @@ model Appointment {
   doctor         Doctor         @relation(fields: [doctorId], references: [id])
   specialtyId    String?
   specialty      Specialty?     @relation(fields: [specialtyId], references: [id], onDelete: SetNull)
+  patientId      String?
+  patient        Patient?       @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  serviceId      String?
+  service        Service?       @relation(fields: [serviceId], references: [id], onDelete: SetNull)
   startAt        DateTime
   endAt          DateTime
   lastName       String
@@ -87,6 +99,8 @@ model Appointment {
   phone          String
   email          String?
   reason         String?
+  cancelReason   String?
+  arrivedAt      DateTime?
   status         String         @default("CONFIRMED")
   channel        String         @default("ONLINE")
   cancelToken    String         @unique
@@ -102,6 +116,48 @@ model Appointment {
 
   @@index([doctorId, startAt])
   @@index([startAt])
+  @@index([patientId])
+}
+
+// Patient : fiche administrative uniquement (aucune donnée médicale détaillée).
+model Patient {
+  id               String        @id @default(cuid())
+  code             String        @unique // P-000001
+  lastName         String
+  firstName        String
+  birthDate        DateTime?
+  sex              String? // F | M
+  phone            String
+  email            String?
+  address          String?
+  emergencyContact String?
+  notes            String        @default("") // remarques administratives
+  status           String        @default("ACTIVE") // ACTIVE | INACTIVE
+  isDemo           Boolean       @default(false) // données de démonstration, séparées des données réelles
+  appointments     Appointment[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([phone])
+  @@index([lastName])
+}
+
+// Prestation / consultation proposée
+model Service {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  name         String
+  description  String        @default("")
+  duration     Int           @default(30) // minutes
+  price        Int? // FCFA, facultatif
+  specialtyId  String?
+  specialty    Specialty?    @relation(fields: [specialtyId], references: [id], onDelete: SetNull)
+  doctors      Doctor[]
+  published    Boolean       @default(true)
+  order        Int           @default(0)
+  appointments Appointment[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 }
 
 // type : CONFIRMATION | REMINDER | CANCELLATION | RESCHEDULE | NEW_BOOKING
@@ -121,15 +177,20 @@ model Notification {
   @@index([createdAt])
 }
 
-// role : ADMIN | SECRETARY
+// role : SUPERADMIN | ADMIN | SECRETARY | DOCTOR
+// permissions : vide = droits du rôle ; sinon liste explicite séparée par des virgules
 model User {
   id           String     @id @default(cuid())
   name         String
   email        String     @unique
   role         String     @default("SECRETARY")
+  permissions  String     @default("")
+  doctorId     String? // compte Médecin : son planning uniquement
+  doctor       Doctor?    @relation(fields: [doctorId], references: [id], onDelete: SetNull)
   passwordHash String
   active       Boolean    @default(true)
   lastLoginAt  DateTime?
+  notifSeenAt  DateTime?
   auditLogs    AuditLog[]
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
@@ -164,6 +225,8 @@ model Article {
   image           String?
   excerpt         String    @default("")
   content         String    @default("")
+  category        String    @default("Conseils santé")
+  author          String    @default("")
   published       Boolean   @default(true)
   publishedAt     DateTime  @default(now())
   metaTitle       String?
@@ -186,7 +249,8 @@ model Review {
   author    String
   text      String
   rating    Int      @default(5)
-  visible   Boolean  @default(true)
+  visible   Boolean  @default(false) // publié sur le site
+  status    String   @default("PENDING") // PENDING | APPROVED | REJECTED
   createdAt DateTime @default(now())
 }
 
@@ -195,8 +259,12 @@ model ContactMessage {
   name      String
   phone     String?
   email     String?
+  subject   String   @default("")
   message   String
   handled   Boolean  @default(false)
+  status    String   @default("NEW") // NEW | IN_PROGRESS | DONE | ARCHIVED
+  note      String   @default("") // note interne
+  repliedAt DateTime?
   createdAt DateTime @default(now())
 }
 

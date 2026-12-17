@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { t } from "@/i18n";
-import { getSettings, telHref } from "@/lib/settings";
-import { PhoneIcon } from "@/components/icons";
+import { getSettings, telHref, waDisplay, waHref } from "@/lib/settings";
+import { PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { MobileMenu } from "./MobileMenu";
 import { NavLinks } from "./NavLinks";
 
@@ -11,6 +11,7 @@ export const NAV = [
   { href: "/specialites", label: t.nav.specialties },
   { href: "/equipe-medicale", label: t.nav.team },
   { href: "/conseils-sante", label: t.nav.advice },
+  { href: "/avis", label: "Votre avis" },
   { href: "/contact", label: t.nav.contact },
 ];
 
@@ -24,15 +25,30 @@ export async function Header() {
             <span className="inline-block size-2 rounded-full bg-sun-300" aria-hidden />
             {s.openingSummary}
           </span>
-          <a href={telHref(s.emergencyPhone)} className="flex items-center gap-1.5 font-semibold hover:text-sun-300">
-            <PhoneIcon size={14} /> {t.common.emergency} : {s.emergencyPhone}
-          </a>
+          <span className="flex items-center gap-x-3 font-semibold">
+            <span className="flex items-center gap-1.5"><PhoneIcon size={14} /> {t.common.emergency} :</span>
+            <a href={telHref(s.emergencyPhone)} className="hover:text-sun-300">{s.emergencyPhone.replace("+225 ", "")}</a>
+            {s.phone2 && <a href={telHref(s.phone2)} className="hover:text-sun-300">{s.phone2.replace("+225 ", "")}</a>}
+            <a href={waHref(s.whatsapp)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#7ee2a8] hover:text-sun-300">
+              <WhatsAppIcon size={14} /> {waDisplay(s.whatsapp).replace("+225 ", "")}
+            </a>
+          </span>
         </div>
       </div>
       <div className="container-page flex h-20 items-center justify-between gap-4 lg:h-[5.5rem]">
+        <div className="flex shrink-0 items-center gap-2">
         <Link href="/" className="flex shrink-0 items-center" aria-label={`${s.clinicName} – accueil`}>
-          <Image src="/images/logo.png" alt="" width={160} height={160} priority className="size-16 shrink-0 rounded-full lg:size-[4.5rem]" />
+          <Image src={s.logoUrl || "/images/logo.png"} unoptimized={!!s.logoUrl} alt="" width={160} height={160} priority className="size-16 shrink-0 rounded-full lg:size-[4.5rem]" />
         </Link>
+        <Image
+          src="/images/ministere-sante.webp"
+          alt="Ministère de la Santé, de l'Hygiène Publique et de la Couverture Maladie Universelle"
+          title="Ministère de la Santé, de l'Hygiène Publique et de la Couverture Maladie Universelle"
+          width={160}
+          height={160}
+          className="size-11 shrink-0 lg:size-14"
+        />
+        </div>
         <nav aria-label="Navigation principale" className="hidden lg:block">
           <NavLinks items={NAV} />
         </nav>

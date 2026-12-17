@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const [specialties, articles] = await Promise.all([
-    db.specialty.findMany({ select: { slug: true, updatedAt: true } }),
+    db.specialty.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } }),
     db.article.findMany({ where: { published: true, publishedAt: { lte: new Date() } }, select: { slug: true, updatedAt: true } }),
   ]);
   const staticPages = [
@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/equipe-medicale", priority: 0.8 },
     { path: "/conseils-sante", priority: 0.6 },
     { path: "/contact", priority: 0.7 },
+    { path: "/avis", priority: 0.5 },
     { path: "/mentions-legales", priority: 0.2 },
     { path: "/politique-de-confidentialite", priority: 0.2 },
   ];

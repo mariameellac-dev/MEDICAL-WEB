@@ -1,11 +1,11 @@
 import { db } from "@/lib/db";
-import { requireAdmin } from "@/lib/auth";
+import { requirePerm } from "@/lib/auth";
 import { AdminHeader } from "@/components/admin/ui";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { saveSeoAction } from "../../actions/content";
 
 export default async function SeoPage() {
-  await requireAdmin();
+  await requirePerm("content");
   const pages = await db.pageSeo.findMany({ orderBy: { path: "asc" } });
   return (
     <div className="max-w-3xl">

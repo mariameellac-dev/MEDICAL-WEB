@@ -17,6 +17,7 @@ export function checkCronAuth(req: Request) {
 /** Rappel de la veille (CDC §4.4) : tous les RDV confirmés du lendemain, une seule fois chacun. */
 export async function sendReminders() {
   const tomorrow = addDays(startOfDay(new Date()), 1);
+  if ((await getSettings()).notifyReminder === "false") return { date: tomorrow.toISOString().slice(0, 10), total: 0, sent: 0, disabled: true };
   const appts = await db.appointment.findMany({
     where: { status: "CONFIRMED", reminderSentAt: null, startAt: { gte: tomorrow, lt: addDays(tomorrow, 1) } },
     include: { doctor: true, specialty: true },

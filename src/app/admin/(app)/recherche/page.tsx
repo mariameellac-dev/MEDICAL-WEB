@@ -1,13 +1,6 @@
-import { requireUser } from "@/lib/auth";
-import { AdminHeader } from "@/components/admin/ui";
-import { SearchBox } from "./SearchBox";
+import { redirect } from "next/navigation";
 
-export default async function SearchPage() {
-  await requireUser();
-  return (
-    <div className="max-w-4xl">
-      <AdminHeader title="Rechercher un rendez-vous" intro="Par nom, prénom ou numéro de téléphone." />
-      <SearchBox />
-    </div>
-  );
+/** Ancienne page de recherche : remplacée par la recherche globale de l'en-tête et les filtres des rendez-vous. */
+export default function SearchPage() {
+  redirect("/admin/rendez-vous?quand=tous");
 }

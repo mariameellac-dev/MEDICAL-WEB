@@ -8,7 +8,7 @@ export type BookingSearch = { specialite?: string; medecin?: string };
 /** Charge spécialités et médecins actifs, puis affiche l'assistant (page /rendez-vous et modale). */
 export async function BookingPanel({ search, inModal = false }: { search: BookingSearch; inModal?: boolean }) {
   const [specialties, doctors] = await Promise.all([
-    db.specialty.findMany({ orderBy: { order: "asc" }, where: { doctors: { some: { active: true } } } }),
+    db.specialty.findMany({ orderBy: { order: "asc" }, where: { published: true, doctors: { some: { active: true } } } }),
     db.doctor.findMany({
       where: { active: true },
       orderBy: { order: "asc" },

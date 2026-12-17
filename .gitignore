@@ -47,3 +47,6 @@ prisma/*.db
 prisma/*.db-journal
 /uploads
 /backups
+
+.vercel
+.env*

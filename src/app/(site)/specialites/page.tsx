@@ -10,6 +10,7 @@ export const generateMetadata = () => pageMetadata("/specialites");
 
 export default async function SpecialtiesPage() {
   const specialties = await db.specialty.findMany({
+    where: { published: true },
     orderBy: { order: "asc" },
     include: { doctors: { where: { active: true }, select: { id: true } } },
   });

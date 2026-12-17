@@ -190,6 +190,11 @@ export async function notifySecretariat(a: ApptForNotif) {
   }
 }
 
+/** Réponse du secrétariat à un message du site (email simple). */
+export async function sendPlainEmail(to: string, subject: string, text: string) {
+  return sendEmail(to, subject, text);
+}
+
 /** Message de contact → boîte de la clinique */
 export async function sendContactEmail(subject: string, text: string) {
   const s = await getSettings();

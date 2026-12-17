@@ -30,6 +30,24 @@
   --color-muted: #5b5a73;
   --color-line: #ebe3ee;
 
+  /* Back-office : bleu médical et vert doux */
+  --color-med-50: #eef6fc;
+  --color-med-100: #d8ebf8;
+  --color-med-200: #b3d7f1;
+  --color-med-300: #7fbbe6;
+  --color-med-400: #4598d6;
+  --color-med-500: #1f7cc4;
+  --color-med-600: #1666a8;
+  --color-med-700: #135388;
+  --color-med-800: #12446d;
+  --color-med-900: #0f3555;
+  --color-mint-50: #eefaf4;
+  --color-mint-100: #d5f2e3;
+  --color-mint-200: #ace3c7;
+  --color-mint-500: #36a873;
+  --color-mint-600: #278c5e;
+  --color-mint-700: #1f6f4b;
+
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --radius-card: 1.25rem;
@@ -269,4 +287,64 @@ dialog.booking-modal[open] {
     filter: none;
     transition: none;
   }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Back-office : blanc, bleu médical, vert doux. Les couleurs du site (logo) sont remappées
+ * uniquement à l'intérieur de .admin-ui ; le site public garde sa palette.
+ * ------------------------------------------------------------------------------------------- */
+.admin-ui {
+  --color-brand-50: var(--color-med-50);
+  --color-brand-100: var(--color-med-100);
+  --color-brand-200: var(--color-med-200);
+  --color-brand-300: var(--color-med-300);
+  --color-brand-500: var(--color-med-500);
+  --color-brand-600: var(--color-med-600);
+  --color-brand-700: var(--color-med-700);
+  --color-brand-800: var(--color-med-800);
+  --color-royal-50: var(--color-med-50);
+  --color-royal-100: var(--color-med-100);
+  --color-royal-400: var(--color-med-400);
+  --color-royal-500: var(--color-med-500);
+  --color-royal-600: var(--color-med-600);
+  --color-royal-700: var(--color-med-700);
+  --color-royal-900: var(--color-med-900);
+  --color-ink: #16243a;
+  --color-muted: #5d6b7e;
+  --color-line: #e3e9f0;
+  --radius-card: 0.9rem;
+  --shadow-soft: 0 1px 2px rgb(15 53 85 / 0.05), 0 6px 18px -12px rgb(15 53 85 / 0.18);
+}
+.admin-ui .btn { border-radius: 0.65rem; }
+
+/* Tableaux du back-office */
+.admin-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
+.admin-table th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--color-med-50); color: var(--color-med-900);
+  text-align: left; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.02em;
+  padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--color-line); white-space: nowrap;
+}
+.admin-table td { padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+.admin-table tbody tr:hover td { background: #f8fbfe; }
+.admin-table tbody tr:last-child td { border-bottom: 0; }
+
+/* Fenêtres modales du back-office */
+dialog.admin-modal[open] { animation: modal-in 0.18s ease-out; }
+dialog.admin-modal::backdrop { background: rgb(15 35 60 / 0.45); backdrop-filter: blur(2px); }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* Notifications (toasts) */
+.toast-in { animation: toast-in 0.22s ease-out; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.admin-modal[open], .toast-in { animation: none; }
+}
+
+/* Impression des rapports (export PDF via le navigateur) */
+@media print {
+  .admin-ui aside, .admin-ui .no-print { display: none !important; }
+  .admin-ui { background: white !important; }
+  .admin-ui .card { box-shadow: none; break-inside: avoid; }
 }

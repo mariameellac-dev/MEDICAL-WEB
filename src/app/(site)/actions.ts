@@ -3,18 +3,17 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { checkAntiBot } from "@/lib/antibot";
-import { normalizeCiPhone } from "@/lib/phone";
-import { getSettings } from "@/lib/settings";
-import { bookAppointment, canModify, rescheduleAppointment, SlotTakenError } from "@/lib/slots";
-import { notifyPatient, notifySecretariat, sendContactEmail } from "@/lib/notify";
-import { audit } from "@/lib/audit";
-import { addDays, formatDateTime, startOfDay } from "@/lib/time";
+import { flatten, publicBook, publicCancel, publicReschedule } from "@/lib/public-booking";
+import { sendContactEmail } from "@/lib/notify";
+import { formatDateTime } from "@/lib/time";
+import { moodSubject } from "@/lib/feedback";
 
 export type FormState = { ok?: boolean; error?: string; fieldErrors?: Record<string, string>; data?: Record<string, string> };
 
 // ------------------------------------------------------------------ Contact
 const contactSchema = z.object({
   name: z.string().trim().min(2, "Indiquez votre nom.").max(100),
+  subject: z.string().trim().max(100).optional(),
   phone: z.string().trim().max(30).optional(),
   email: z.union([z.literal(""), z.string().trim().email("Adresse email invalide.")]).optional(),
   message: z.string().trim().min(10, "Votre message est trop court (10 caractères minimum).").max(2000),
@@ -25,130 +24,89 @@ export async function sendContactAction(_prev: FormState, form: FormData): Promi
   if (bot) return { error: bot };
   const parsed = contactSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { fieldErrors: flatten(parsed.error) };
-  const { name, phone, email, message } = parsed.data;
+  const { name, phone, email, message, subject } = parsed.data;
   if (!phone && !email) return { fieldErrors: { phone: "Indiquez un téléphone ou un email pour que nous puissions vous répondre." } };
 
-  await db.contactMessage.create({ data: { name, phone: phone || null, email: email || null, message } });
+  await db.contactMessage.create({ data: { name, subject: subject || "Renseignement", phone: phone || null, email: email || null, message } });
   await sendContactEmail(
-    `Message du site – ${name}`,
+    `${subject || "Message du site"} – ${name}`,
     `Nom : ${name}\nTéléphone : ${phone || "-"}\nEmail : ${email || "-"}\n\n${message}`
   ).catch(() => null);
   return { ok: true };
 }
 
-// ------------------------------------------------------------------ Réservation en ligne
-const bookingSchema = z.object({
-  doctorId: z.string().min(1, "Choisissez un médecin."),
-  specialtyId: z.string().optional(),
-  startAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Choisissez un créneau."),
-  lastName: z.string().trim().min(2, "Indiquez votre nom.").max(60),
-  firstName: z.string().trim().min(2, "Indiquez votre prénom.").max(60),
-  phone: z.string().trim().min(8, "Indiquez votre numéro de téléphone."),
-  email: z.union([z.literal(""), z.string().trim().email("Adresse email invalide.").max(120)]).optional(),
-  reason: z.string().trim().max(200, "200 caractères maximum.").optional(),
-  consent: z.literal("on", { message: "Votre accord est nécessaire pour enregistrer le rendez-vous." }),
-});
-
+// ------------------------------------------------------------------ Réservation en ligne (règles : lib/public-booking)
 export type BookingResult = FormState & {
-  appointment?: { token: string; date: string; doctor: string };
+  appointment?: { token: string; date: string; doctor: string; pending?: boolean };
 };
 
 export async function bookOnlineAction(_prev: BookingResult, form: FormData): Promise<BookingResult> {
   const bot = await checkAntiBot(form);
   if (bot) return { error: bot };
-  const raw = Object.fromEntries(form) as Record<string, string>;
-  const parsed = bookingSchema.safeParse(raw);
-  if (!parsed.success) return { fieldErrors: flatten(parsed.error) };
-  const d = parsed.data;
-  const phone = normalizeCiPhone(d.phone);
-  if (!phone) return { fieldErrors: { phone: "Numéro invalide : 10 chiffres, ex. 07 58 30 87 81." } };
-
-  const startAt = new Date(`${d.startAt}:00.000Z`);
-  const s = await getSettings();
-  const now = new Date();
-  if (startAt < now || startAt > addDays(startOfDay(now), Number(s.bookingWindowDays) + 1)) {
-    return { error: "Ce créneau n'est pas réservable en ligne." };
-  }
-
-  try {
-    const appt = await bookAppointment({
-      doctorId: d.doctorId,
-      specialtyId: d.specialtyId || null,
-      startAt,
-      lastName: d.lastName.toUpperCase(),
-      firstName: d.firstName,
-      phone,
-      email: d.email || null,
-      reason: d.reason || null,
-      channel: "ONLINE",
-      consent: true,
-    });
-    await audit(null, "CREATE", "Appointment", appt.id, "Réservation en ligne");
-    // Les notifications partent sans bloquer la réponse au patient.
-    void Promise.allSettled([notifyPatient("CONFIRMATION", appt), notifySecretariat(appt)]);
-    return {
-      ok: true,
-      appointment: {
-        token: appt.cancelToken,
-        date: formatDateTime(appt.startAt),
-        doctor: `${appt.doctor.title} ${appt.doctor.name}`.trim(),
-      },
-    };
-  } catch (e) {
-    if (e instanceof SlotTakenError) return { error: e.message, fieldErrors: { startAt: e.message } };
-    console.error("[booking] erreur", (e as Error).message);
-    return { error: "Une erreur est survenue. Réessayez ou appelez-nous." };
-  }
+  const r = await publicBook(Object.fromEntries(form));
+  if (!r.ok) return r.code === "VALIDATION" ? { fieldErrors: r.fields } : { error: r.error, fieldErrors: r.fields };
+  const appt = r.data;
+  return {
+    ok: true,
+    appointment: {
+      token: appt.cancelToken,
+      date: formatDateTime(appt.startAt),
+      doctor: `${appt.doctor.title} ${appt.doctor.name}`.trim(),
+      pending: appt.status === "PENDING",
+    },
+  };
 }
 
 // ------------------------------------------------------------------ Annulation / report par lien unique
-async function loadByToken(token: string) {
-  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
-  return db.appointment.findUnique({ where: { cancelToken: token }, include: { doctor: true, specialty: true } });
-}
-
 export async function cancelByTokenAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const appt = await loadByToken(String(form.get("token") ?? ""));
-  if (!appt || appt.status !== "CONFIRMED") return { error: "Ce rendez-vous ne peut plus être modifié." };
-  if (!(await canModify(appt.startAt))) {
-    const s = await getSettings();
-    return { error: `L'annulation en ligne est possible jusqu'à ${s.cancelDelayHours} h avant le rendez-vous. Appelez-nous au ${s.phone}.` };
-  }
-  const updated = await db.appointment.update({
-    where: { id: appt.id },
-    data: { status: "CANCELLED", slotKey: null },
-    include: { doctor: true, specialty: true },
-  });
-  await audit(null, "CANCEL", "Appointment", appt.id, "Annulation par le patient (lien)");
-  void notifyPatient("CANCELLATION", updated);
-  return { ok: true };
+  const r = await publicCancel(String(form.get("token") ?? ""));
+  return r.ok ? { ok: true } : { error: r.error };
 }
 
 export async function rescheduleByTokenAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const appt = await loadByToken(String(form.get("token") ?? ""));
-  const start = String(form.get("startAt") ?? "");
-  if (!appt || appt.status !== "CONFIRMED") return { error: "Ce rendez-vous ne peut plus être modifié." };
-  if (!(await canModify(appt.startAt))) {
-    const s = await getSettings();
-    return { error: `Le report en ligne est possible jusqu'à ${s.cancelDelayHours} h avant le rendez-vous. Appelez-nous au ${s.phone}.` };
-  }
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start)) return { error: "Choisissez un nouveau créneau." };
-  try {
-    const updated = await rescheduleAppointment(appt.id, new Date(`${start}:00.000Z`));
-    await audit(null, "UPDATE", "Appointment", appt.id, "Report par le patient (lien)");
-    void notifyPatient("RESCHEDULE", updated);
-    return { ok: true, data: { date: formatDateTime(updated.startAt) } };
-  } catch (e) {
-    if (e instanceof SlotTakenError) return { error: e.message };
-    return { error: "Une erreur est survenue. Réessayez ou appelez-nous." };
-  }
+  const r = await publicReschedule(String(form.get("token") ?? ""), String(form.get("startAt") ?? ""));
+  return r.ok ? { ok: true, data: { date: formatDateTime(r.data.startAt) } } : { error: r.error };
 }
 
-function flatten(err: z.ZodError) {
-  const out: Record<string, string> = {};
-  for (const i of err.issues) {
-    const k = String(i.path[0] ?? "form");
-    out[k] ??= i.message;
+// ------------------------------------------------------------------ Enquête de satisfaction (émoticônes)
+const surveySchema = z.object({
+  mood: z.enum(["LOVE", "GOOD", "NEUTRAL", "ANGRY"], { message: "Choisissez une émoticône." }),
+  service: z.string().trim().max(80).optional(),
+  comment: z.string().trim().max(1500, "1 500 caractères maximum.").optional(),
+  name: z.string().trim().max(100).optional(),
+  phone: z.string().trim().max(30).optional(),
+});
+
+export async function sendSurveyAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const bot = await checkAntiBot(form);
+  if (bot) return { error: bot };
+  const parsed = surveySchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { fieldErrors: flatten(parsed.error) };
+  const { mood, service, comment, name, phone } = parsed.data;
+  if (mood === "ANGRY" && (!comment || comment.length < 5)) {
+    return { fieldErrors: { comment: "Dites-nous ce qui ne va pas, pour que nous puissions corriger." } };
   }
-  return out;
+  const subject = moodSubject(mood);
+  const message = [`Service : ${service || "Non précisé"}`, comment ? `\n${comment}` : "\n(Pas de commentaire)"].join("\n");
+  await db.contactMessage.create({ data: { name: name || "Patient anonyme", subject, phone: phone || null, email: null, message } });
+  if (mood === "ANGRY") {
+    await sendContactEmail(`Plainte patient – ${service || "service non précisé"}`, `${subject}\nNom : ${name || "-"}\nTéléphone : ${phone || "-"}\n\n${message}`).catch(() => null);
+  }
+  return { ok: true, data: { mood } };
+}
+
+// ------------------------------------------------------------------ Avis patient (publié après validation)
+const reviewSchema = z.object({
+  author: z.string().trim().min(2, "Indiquez votre prénom ou vos initiales.").max(60),
+  rating: z.coerce.number().int().min(1, "Choisissez une note.").max(5),
+  text: z.string().trim().min(10, "Votre avis est trop court (10 caractères minimum).").max(800, "800 caractères maximum."),
+});
+
+export async function sendReviewAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const bot = await checkAntiBot(form);
+  if (bot) return { error: bot };
+  const parsed = reviewSchema.safeParse({ ...Object.fromEntries(form), rating: form.get("rating") || 0 });
+  if (!parsed.success) return { fieldErrors: flatten(parsed.error) };
+  await db.review.create({ data: { ...parsed.data, status: "PENDING", visible: false } });
+  return { ok: true };
 }

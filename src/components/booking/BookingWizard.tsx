@@ -7,6 +7,7 @@ import { AntiBotFields } from "@/components/site/AntiBotFields";
 import { SlotPicker } from "./SlotPicker";
 import { CalendarIcon, CheckIcon, ChevronLeftIcon, SpecialtyIcon } from "@/components/icons";
 import { t } from "@/i18n";
+import { INSURERS, OTHER_INSURER } from "@/lib/insurance";
 
 type Doctor = { id: string; slug: string; name: string; title: string; photo: string | null; duration: number; specialtyIds: string[]; days: string };
 type Specialty = { id: string; slug: string; name: string; icon: string; summary: string };
@@ -81,11 +82,13 @@ export function BookingWizard({
         <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-green-100 text-green-700">
           <CheckIcon size={32} />
         </span>
-        <h2 className="mt-5 text-2xl">{t.booking.confirmedTitle}</h2>
+        <h2 className="mt-5 text-2xl">{state.appointment.pending ? "Demande de rendez-vous envoyée" : t.booking.confirmedTitle}</h2>
         <p className="mt-3 text-lg font-semibold text-royal-900 first-letter:uppercase">{state.appointment.date}</p>
         <p className="text-muted">avec {state.appointment.doctor}</p>
         <p className="mt-5 text-sm text-muted">
-          {t.booking.confirmedText} et un rappel la veille à 18 h. Présentez-vous 10 minutes avant l&apos;heure.
+          {state.appointment.pending
+            ? "Le créneau vous est réservé. Le secrétariat confirme votre demande au plus vite et vous recevez alors un message."
+            : <>{t.booking.confirmedText} et un rappel la veille à 18 h. Présentez-vous 10 minutes avant l&apos;heure.</>}
         </p>
         <div className="mt-7 flex flex-col gap-3">
           <Link href={`/rendez-vous/gerer/${state.appointment.token}`} className="btn-outline">
@@ -287,7 +290,8 @@ export function BookingWizard({
                 <Field id="b-last" name="lastName" label={t.booking.lastName} autoComplete="family-name" error={fe.lastName} />
                 <Field id="b-first" name="firstName" label={t.booking.firstName} autoComplete="given-name" error={fe.firstName} />
               </div>
-              <Field id="b-phone" name="phone" type="tel" inputMode="tel" label={t.booking.phone} hint={t.booking.phoneHint} autoComplete="tel" error={fe.phone} placeholder="07 58 30 87 81" />
+              <Field id="b-phone" name="phone" type="tel" inputMode="tel" label="Téléphone / WhatsApp" hint={t.booking.phoneHint} autoComplete="tel" error={fe.phone} placeholder="07 05 46 83 26" />
+              <InsuranceFields error={fe.insured ?? fe.insurer} />
               <Field id="b-email" name="email" type="email" label={t.booking.email} hint={t.booking.emailHint} autoComplete="email" error={fe.email} required={false} />
               <div>
                 <label htmlFor="b-reason" className="label">{t.booking.reason}</label>
@@ -323,6 +327,44 @@ export function BookingWizard({
         )}
       </div>
     </div>
+  );
+}
+
+/** « Êtes-vous assuré ? » puis, si oui, le choix de l'assurance. */
+function InsuranceFields({ error }: { error?: string }) {
+  const [insured, setInsured] = useState<"" | "oui" | "non">("");
+  return (
+    <fieldset aria-describedby={error ? "e-insured" : undefined}>
+      <legend className="label">
+        Êtes-vous assuré ? <span className="text-red-700">*</span>
+      </legend>
+      <div className="mt-1 grid grid-cols-2 gap-2">
+        {(["oui", "non"] as const).map((v) => (
+          <label
+            key={v}
+            className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 text-base font-semibold transition-colors ${
+              insured === v ? "border-brand-600 bg-brand-50 text-brand-700 ring-1 ring-brand-600" : "border-line bg-white text-royal-900 hover:border-brand-300"
+            }`}
+          >
+            <input type="radio" name="insured" value={v} required checked={insured === v} onChange={() => setInsured(v)} className="size-4 accent-brand-600" />
+            {v === "oui" ? "Oui" : "Non"}
+          </label>
+        ))}
+      </div>
+      {insured === "oui" && (
+        <div className="mt-3">
+          <label htmlFor="b-insurer" className="label">
+            Si oui, quelle assurance ? <span className="text-red-700">*</span>
+          </label>
+          <select id="b-insurer" name="insurer" required defaultValue="" className="input">
+            <option value="" disabled>Choisissez votre assurance</option>
+            {INSURERS.map((i) => <option key={i} value={i}>{i}</option>)}
+            <option value={OTHER_INSURER}>{OTHER_INSURER}</option>
+          </select>
+        </div>
+      )}
+      {error && <p id="e-insured" className="error-text">{error}</p>}
+    </fieldset>
   );
 }
 
