@@ -114,7 +114,6 @@ export async function Footer() {
               <WhatsAppIcon size={15} /> {waDisplay(s.whatsapp)}
             </a>
           </div>
-          <Image src="/images/ministere-sante.webp" alt="Ministère de la Santé, de l'Hygiène Publique et de la Couverture Maladie Universelle" title="Ministère de la Santé, de l'Hygiène Publique et de la Couverture Maladie Universelle" width={160} height={160} className="mt-6 size-20 rounded-full bg-white p-1" />
         </div>
       </div>
       <div className="border-t border-white/10">
