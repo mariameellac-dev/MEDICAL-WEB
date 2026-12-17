@@ -36,26 +36,24 @@ export async function Header() {
         </div>
       </div>
       <div className="container-page flex h-20 items-center justify-between gap-4 lg:h-[5.5rem]">
-        <div className="flex shrink-0 items-center gap-2">
         <Link href="/" className="flex shrink-0 items-center" aria-label={`${s.clinicName} – accueil`}>
           <Image src={s.logoUrl || "/images/logo.png"} unoptimized={!!s.logoUrl} alt="" width={160} height={160} priority className="size-16 shrink-0 rounded-full lg:size-[4.5rem]" />
         </Link>
-        <Image
-          src="/images/ministere-sante.webp"
-          alt="Ministère de la Santé, de l'Hygiène Publique et de la Couverture Maladie Universelle"
-          title="Ministère de la Santé, de l'Hygiène Publique et de la Couverture Maladie Universelle"
-          width={160}
-          height={160}
-          className="size-11 shrink-0 lg:size-14"
-        />
-        </div>
         <nav aria-label="Navigation principale" className="hidden lg:block">
           <NavLinks items={NAV} />
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link href="/rendez-vous" className="btn-primary btn-sm hidden sm:inline-flex">
             {t.cta.book}
           </Link>
+          <Image
+            src="/images/ministere-sante.webp"
+            alt="Ministère de la Santé, de l'Hygiène Publique et de la Couverture Maladie Universelle"
+            title="Ministère de la Santé, de l'Hygiène Publique et de la Couverture Maladie Universelle"
+            width={160}
+            height={160}
+            className="size-12 shrink-0 lg:size-14"
+          />
           <MobileMenu items={NAV} phone={s.phone} />
         </div>
       </div>

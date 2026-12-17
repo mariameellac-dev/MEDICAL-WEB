@@ -101,23 +101,20 @@ export async function Footer() {
         <div>
           <p className="text-sm font-bold tracking-wide text-white uppercase">Urgences</p>
           <p className="mt-4 text-sm text-white/70">Médecine générale, maternité et laboratoire ouverts 24 h/24 et 7 j/7.</p>
-          <div className="mt-4 flex flex-col gap-2">
-            <a href={telHref(s.emergencyPhone)} className="btn bg-white text-royal-900 hover:bg-sun-100">
-              <PhoneIcon size={18} /> {s.emergencyPhone}
+          <div className="mt-4 flex flex-col items-start gap-2">
+            <a href={telHref(s.emergencyPhone)} className="btn btn-sm bg-white text-royal-900 hover:bg-sun-100">
+              <PhoneIcon size={15} /> {s.emergencyPhone}
             </a>
             {s.phone2 && (
-              <a href={telHref(s.phone2)} className="btn bg-white text-royal-900 hover:bg-sun-100">
-                <PhoneIcon size={18} /> {s.phone2}
+              <a href={telHref(s.phone2)} className="btn btn-sm bg-white text-royal-900 hover:bg-sun-100">
+                <PhoneIcon size={15} /> {s.phone2}
               </a>
             )}
-            <a href={waHref(s.whatsapp, "Bonjour, j'ai besoin d'aide.")} target="_blank" rel="noopener noreferrer" className="btn bg-[#25d366] text-white hover:bg-[#1ebe5a]">
-              <WhatsAppIcon size={18} /> {waDisplay(s.whatsapp)}
+            <a href={waHref(s.whatsapp, "Bonjour, j'ai besoin d'aide.")} target="_blank" rel="noopener noreferrer" className="btn btn-sm bg-[#25d366] text-white hover:bg-[#1ebe5a]">
+              <WhatsAppIcon size={15} /> {waDisplay(s.whatsapp)}
             </a>
           </div>
-          <div className="mt-6 flex items-center gap-3 rounded-xl bg-white p-3 text-royal-900">
-            <Image src="/images/ministere-sante.webp" alt="" width={120} height={120} className="size-14 shrink-0" />
-            <p className="text-xs leading-snug font-semibold">Ministère de la Santé, de l&apos;Hygiène Publique et de la Couverture Maladie Universelle</p>
-          </div>
+          <Image src="/images/ministere-sante.webp" alt="Ministère de la Santé, de l'Hygiène Publique et de la Couverture Maladie Universelle" title="Ministère de la Santé, de l'Hygiène Publique et de la Couverture Maladie Universelle" width={160} height={160} className="mt-6 size-20 rounded-full bg-white p-1" />
         </div>
       </div>
       <div className="border-t border-white/10">
