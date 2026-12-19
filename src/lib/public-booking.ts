@@ -4,7 +4,7 @@ import { db } from "./db";
 import { audit } from "./audit";
 import { normalizeCiPhone } from "./phone";
 import { getSettings } from "./settings";
-import { withInsurance } from "./insurance";
+import { OTHER_INSURER, withInsurance } from "./insurance";
 import { bookAppointment, canModify, rescheduleAppointment, SlotTakenError } from "./slots";
 import { notifyPatient, notifySecretariat } from "./notify";
 import { addDays, startOfDay } from "./time";
@@ -28,6 +28,7 @@ export const bookingSchema = z.object({
   // Assurance (facultative pour l'API, demandée par le formulaire du site)
   insured: z.enum(["oui", "non"], { message: "Indiquez si vous êtes assuré." }).optional(),
   insurer: z.string().trim().max(60).optional(),
+  insurerOther: z.string().trim().max(60, "60 caractères maximum.").optional(),
   consent: z.union([z.literal("on"), z.literal(true), z.literal("true")], { message: "Votre accord est nécessaire pour enregistrer le rendez-vous." }),
 });
 
@@ -49,6 +50,12 @@ export async function publicBook(raw: unknown) {
   if (!parsed.success) return fail(422, "VALIDATION", "Certains champs sont invalides.", flatten(parsed.error));
   const d = parsed.data;
   if (d.insured === "oui" && !d.insurer) return fail(422, "VALIDATION", "Choisissez votre assurance.", { insurer: "Choisissez votre assurance." });
+  if (d.insured === "oui" && d.insurer === OTHER_INSURER) {
+    // « Autre assurance » : le patient écrit lui-même le nom de son assurance.
+    const other = (d.insurerOther ?? "").replace(/[[\]]/g, "").trim();
+    if (!other) return fail(422, "VALIDATION", "Écrivez le nom de votre assurance.", { insurerOther: "Écrivez le nom de votre assurance." });
+    d.insurer = `Autre : ${other}`;
+  }
   const phone = normalizeCiPhone(d.phone);
   if (!phone) return fail(422, "VALIDATION", "Numéro invalide.", { phone: "Numéro invalide : 10 chiffres, ex. 07 58 30 87 81." });
 

@@ -291,7 +291,7 @@ export function BookingWizard({
                 <Field id="b-first" name="firstName" label={t.booking.firstName} autoComplete="given-name" error={fe.firstName} />
               </div>
               <Field id="b-phone" name="phone" type="tel" inputMode="tel" label="Téléphone / WhatsApp" hint={t.booking.phoneHint} autoComplete="tel" error={fe.phone} placeholder="07 05 46 83 26" />
-              <InsuranceFields error={fe.insured ?? fe.insurer} />
+              <InsuranceFields error={fe.insured ?? fe.insurer ?? fe.insurerOther} />
               <Field id="b-email" name="email" type="email" label={t.booking.email} hint={t.booking.emailHint} autoComplete="email" error={fe.email} required={false} />
               <div>
                 <label htmlFor="b-reason" className="label">{t.booking.reason}</label>
@@ -333,6 +333,7 @@ export function BookingWizard({
 /** « Êtes-vous assuré ? » puis, si oui, le choix de l'assurance. */
 function InsuranceFields({ error }: { error?: string }) {
   const [insured, setInsured] = useState<"" | "oui" | "non">("");
+  const [insurer, setInsurer] = useState("");
   return (
     <fieldset aria-describedby={error ? "e-insured" : undefined}>
       <legend className="label">
@@ -356,11 +357,19 @@ function InsuranceFields({ error }: { error?: string }) {
           <label htmlFor="b-insurer" className="label">
             Si oui, quelle assurance ? <span className="text-red-700">*</span>
           </label>
-          <select id="b-insurer" name="insurer" required defaultValue="" className="input">
+          <select id="b-insurer" name="insurer" required value={insurer} onChange={(e) => setInsurer(e.target.value)} className="input">
             <option value="" disabled>Choisissez votre assurance</option>
             {INSURERS.map((i) => <option key={i} value={i}>{i}</option>)}
             <option value={OTHER_INSURER}>{OTHER_INSURER}</option>
           </select>
+          {insurer === OTHER_INSURER && (
+            <div className="mt-3">
+              <label htmlFor="b-insurer-other" className="label">
+                Nom de votre assurance <span className="text-red-700">*</span>
+              </label>
+              <input id="b-insurer-other" name="insurerOther" type="text" required maxLength={60} autoFocus placeholder="Écrivez le nom de votre assurance" className="input" />
+            </div>
+          )}
         </div>
       )}
       {error && <p id="e-insured" className="error-text">{error}</p>}
