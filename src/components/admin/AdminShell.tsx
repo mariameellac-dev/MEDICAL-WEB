@@ -49,7 +49,6 @@ export function AdminShell({
         { href: "/admin/secretariat", label: "Tableau de bord", perm: "appointments", icon: <IcDashboard />, badge: counts.pending },
         { href: "/admin/rendez-vous", label: "Rendez-vous", perm: "appointments", icon: <IcCalendarCheck /> },
         { href: "/admin/patients", label: "Patients", perm: "patients", icon: <IcUsers /> },
-        { href: "/admin/medecins", label: "Médecins", perm: ["doctors", "doctorsView"], icon: <IcDoctor /> },
         { href: "/admin/planning", label: "Planning", perm: "planning", icon: <IcPlanning /> },
         { href: "/admin/notifications", label: "Notifications", perm: "appointments", icon: <IcBell />, badge: counts.unread },
         { href: "/admin/parametres", label: "Paramètres", perm: ["settings", "clinicSettings"], icon: <IcSettings /> },
@@ -195,9 +194,6 @@ export function AdminShell({
           </button>
           <GlobalSearch />
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full bg-mint-50 px-2.5 py-1 text-xs font-semibold text-mint-700 md:flex" title="Les nouvelles demandes et modifications s'affichent automatiquement">
-              <span className="size-2 rounded-full bg-mint-500 motion-safe:animate-pulse" aria-hidden="true" /> En direct
-            </span>
             <Bell items={notifications} />
             <UserMenu user={user} logout={logout} />
           </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { createAppointmentAction, deleteAppointmentAction, editAppointmentAction, getAppointmentDetailAction, handleRequestAction, searchPatientsAction, setStatusAction, type AppointmentDetail } from "@/app/admin/actions/appointments";
+import { createAppointmentAction, deleteAppointmentAction, editAppointmentAction, getAppointmentDetailAction, searchPatientsAction, setStatusAction, type AppointmentDetail } from "@/app/admin/actions/appointments";
 import { ActionForm, Modal, RowMenu, SubmitButton, useModal } from "./ActionForm";
 import { IcCalendarCheck, IcCheck, IcClock, IcDots, IcEdit, IcEye, IcTrash, IcUser, IcX } from "./icons";
 import { StatusBadge } from "./ui";
@@ -328,8 +328,7 @@ export type ApptLite = { id: string; status: string; doctorId: string; date: str
 const IcDoctorMini = () => <span className="inline-block size-4 rounded-full border-2 border-sky-500" aria-hidden="true" />;
 
 export function AppointmentActions({ a, doctors, compact }: { a: ApptLite; doctors: DoctorOpt[]; compact?: boolean }) {
-  const [modal, setModal] = useState<"view" | "edit" | "cancel" | "delete" | "validate" | "refuse" | null>(null);
-  const pending = a.status === "PENDING";
+  const [modal, setModal] = useState<"view" | "edit" | "cancel" | "delete" | null>(null);
   const quick = (status: string, label: string, icon: React.ReactNode, confirm?: string) => (
     <ActionForm action={setStatusAction} confirm={confirm}>
       <input type="hidden" name="id" value={a.id} />
@@ -342,16 +341,6 @@ export function AppointmentActions({ a, doctors, compact }: { a: ApptLite; docto
   return (
     <>
       <span className="inline-flex items-center gap-0.5 align-middle">
-        {pending && (
-          <>
-            <button type="button" onClick={() => setModal("validate")} className={`${iconBtn} bg-mint-600 text-white hover:bg-mint-700`} aria-label={`Valider le rendez-vous de ${a.patient}`} title="Valider">
-              <IcCheck size={17} />
-            </button>
-            <button type="button" onClick={() => setModal("refuse")} className={`${iconBtn} mr-1 border border-red-200 text-red-600 hover:bg-red-50`} aria-label={`Refuser la demande de ${a.patient}`} title="Refuser">
-              <IcX size={17} />
-            </button>
-          </>
-        )}
         <button type="button" onClick={() => setModal("view")} className={`${iconBtn} text-med-700 hover:bg-med-50`} aria-label={`Voir le détail du rendez-vous de ${a.patient}`} title="Voir le détail">
           <IcEye size={17} />
         </button>
@@ -378,48 +367,6 @@ export function AppointmentActions({ a, doctors, compact }: { a: ApptLite; docto
 
       <Modal trigger={null} open={modal === "view"} onClose={() => setModal(null)} title="Détail du rendez-vous" description={a.patient} size="md">
         <AppointmentDetailView id={a.id} onEdit={live ? () => setModal("edit") : undefined} />
-      </Modal>
-      <Modal trigger={null} open={modal === "validate"} onClose={() => setModal(null)} title="Valider le rendez-vous" description={a.patient} size="sm">
-        <ActionForm action={handleRequestAction}>
-          <input type="hidden" name="id" value={a.id} />
-          <input type="hidden" name="op" value="confirm" />
-          <p className="text-sm text-ink">
-            Confirmer le rendez-vous de <strong>{a.patient}</strong> le <strong>{fmtDay(a.date)}</strong> à <strong>{a.time}</strong> ?
-          </p>
-          <p className="mt-2 text-xs text-muted">La disponibilité du créneau est revérifiée au moment de valider. Pour changer la date, utilisez ✏️ Modifier.</p>
-          <input type="hidden" name="notifyAsked" value="1" />
-          <label className="mt-4 flex items-start gap-2 text-sm">
-            <input type="checkbox" name="notify" defaultChecked className="mt-0.5 size-4 accent-med-600" /> Prévenir le patient (email / WhatsApp)
-          </label>
-          <div className="mt-6 flex justify-end gap-2">
-            <button type="button" onClick={() => setModal(null)} className="btn-outline btn-sm">Plus tard</button>
-            <SubmitButton className="btn btn-sm bg-mint-600 text-white hover:bg-mint-700" pendingText="Vérification du créneau…"><IcCheck size={16} /> Valider le rendez-vous</SubmitButton>
-          </div>
-        </ActionForm>
-      </Modal>
-      <Modal trigger={null} open={modal === "refuse"} onClose={() => setModal(null)} title="Refuser la demande" description={a.patient} size="sm">
-        <ActionForm action={handleRequestAction}>
-          <input type="hidden" name="id" value={a.id} />
-          <input type="hidden" name="op" value="refuse" />
-          <p className="text-sm text-muted">Le créneau du {fmtDay(a.date)} à {a.time} sera libéré et de nouveau proposé sur le site.</p>
-          <label htmlFor={`rf-${a.id}`} className="label mt-4">Motif du refus</label>
-          <select id={`rf-${a.id}`} name="cancelReason" defaultValue="Créneau non disponible" className="input">
-            <option>Créneau non disponible</option>
-            <option>Médecin absent</option>
-            <option>Demande en doublon</option>
-            <option>Patient injoignable ou informations incomplètes</option>
-            <option>Consultation non adaptée (orientation vers un autre service)</option>
-            <option>Autre</option>
-          </select>
-          <input type="hidden" name="notifyAsked" value="1" />
-          <label className="mt-4 flex items-start gap-2 text-sm">
-            <input type="checkbox" name="notify" defaultChecked className="mt-0.5 size-4 accent-med-600" /> Prévenir le patient (email / WhatsApp)
-          </label>
-          <div className="mt-6 flex justify-end gap-2">
-            <button type="button" onClick={() => setModal(null)} className="btn-outline btn-sm">Retour</button>
-            <SubmitButton className="btn btn-sm bg-red-600 text-white hover:bg-red-700" pendingText="Refus…">Refuser la demande</SubmitButton>
-          </div>
-        </ActionForm>
       </Modal>
       <Modal trigger={null} open={modal === "delete"} onClose={() => setModal(null)} title="Supprimer le rendez-vous" description={a.patient} size="sm">
         <ActionForm action={deleteAppointmentAction}>

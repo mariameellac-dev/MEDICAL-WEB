@@ -26,9 +26,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   if (sp.canal === "ONLINE" || sp.canal === "MANUAL") where.channel = sp.canal;
   const du = parseYmd(sp.du ?? "");
   const au = parseYmd(sp.au ?? "");
-  // Onglet « À valider » : toutes les demandes en attente, quelle que soit la date.
-  if (quand === "avalider") where.status = "PENDING";
-  else if (quand === "avenir" && !du && !au) where.startAt = { gte: new Date(new Date().setUTCHours(0, 0, 0, 0)) };
+  if (quand === "avenir" && !du && !au) where.startAt = { gte: new Date(new Date().setUTCHours(0, 0, 0, 0)) };
   else if (quand === "passes" && !du && !au) where.startAt = { lt: new Date() };
   else if (du || au) where.startAt = { ...(du ? { gte: du } : {}), ...(au ? { lt: addDays(au, 1) } : {}) };
   const term = (sp.q ?? "").trim().slice(0, 60);
@@ -49,9 +47,8 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
       skip: (page - 1) * PER_PAGE,
       take: PER_PAGE,
     });
-  const [total, pendingCount, opts, firstTry] = await Promise.all([
+  const [total, opts, firstTry] = await Promise.all([
     db.appointment.count({ where }),
-    db.appointment.count({ where: { anonymizedAt: null, status: "PENDING", ...(user.role === "DOCTOR" ? { doctorId: user.doctorId ?? "—" } : {}) } }),
     getBookingOptions(user),
     fetchList(wanted),
   ]);
@@ -88,13 +85,6 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
       {/* Filtres */}
       <div className="no-print card mb-4 p-3">
         <div className="mb-3 flex flex-wrap gap-1">
-          {tab(
-            "avalider",
-            <span className="inline-flex items-center gap-1.5">
-              À valider
-              {pendingCount > 0 && <span className={`rounded-full px-1.5 text-xs ${quand === "avalider" ? "bg-white/25 text-white" : "bg-amber-100 text-amber-900"}`}>{pendingCount}</span>}
-            </span>,
-          )}
           {tab("avenir", "À venir")}
           {tab("passes", "Passés")}
           {tab("tous", "Tous")}
@@ -150,13 +140,13 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Réf.</th><th>Patient</th><th>Téléphone</th><th>Médecin / service</th><th>Date du RDV</th><th>Heure</th><th>Demande reçue le</th><th>Statut</th><th>Motif</th><th className="sticky right-0 z-[2] text-right shadow-[-8px_0_12px_-10px_rgb(16_22_90/0.25)]">Actions</th>
+                <th>Demande reçue le</th><th>Patient</th><th>Téléphone</th><th>Médecin / service</th><th>Date du RDV</th><th>Heure</th><th>Statut</th><th>Motif</th><th className="sticky right-0 z-[2] text-right shadow-[-8px_0_12px_-10px_rgb(16_22_90/0.25)]">Actions</th>
               </tr>
             </thead>
             <tbody>
               {list.map((a) => (
                 <tr key={a.id} className={a.status === "PENDING" ? "bg-amber-50/50" : ""}>
-                  <td className="font-mono text-xs text-muted">{a.id.slice(-6).toUpperCase()}</td>
+                  <td className="whitespace-nowrap text-muted tabular-nums"><span className="capitalize">{formatDateShort(a.createdAt)}</span> à {formatTime(a.createdAt)}</td>
                   <td>
                     <Link href={`/admin/rendez-vous/${a.id}`} className="font-semibold text-ink hover:text-med-700 hover:underline">{a.lastName} {a.firstName}</Link>
                     <span className="mt-0.5 flex gap-1"><ChannelBadge channel={a.channel} /></span>
@@ -168,7 +158,6 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
                   </td>
                   <td className="whitespace-nowrap capitalize">{formatDateShort(a.startAt)}</td>
                   <td className="font-semibold tabular-nums">{formatTime(a.startAt)}</td>
-                  <td className="whitespace-nowrap text-muted tabular-nums"><span className="capitalize">{formatDateShort(a.createdAt)}</span> à {formatTime(a.createdAt)}</td>
                   <td><StatusBadge status={a.status} /></td>
                   <td className="max-w-36 truncate text-muted" title={a.reason ?? ""}>{a.reason ?? "—"}</td>
                   <td className="sticky right-0 z-[1] whitespace-nowrap bg-white text-right shadow-[-8px_0_12px_-10px_rgb(16_22_90/0.25)]">
