@@ -19,6 +19,17 @@ export async function Header() {
   const s = await getSettings();
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      {/* Mobile : les trois numéros d'urgence restent visibles sur toutes les pages */}
+      <div className="bg-royal-900 text-white sm:hidden">
+        <div className="container-page flex min-h-8 flex-wrap items-center justify-center gap-x-2.5 py-1 text-[0.72rem] font-semibold">
+          <span className="flex items-center gap-1"><PhoneIcon size={12} /> Urgences :</span>
+          <a href={waHref(s.whatsapp)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-0.5 text-[#7ee2a8]">
+            <WhatsAppIcon size={12} /> {waDisplay(s.whatsapp).replace("+225 ", "")}
+          </a>
+          <a href={telHref(s.emergencyPhone)}>{s.emergencyPhone.replace("+225 ", "")}</a>
+          {s.phone2 && <a href={telHref(s.phone2)}>{s.phone2.replace("+225 ", "")}</a>}
+        </div>
+      </div>
       <div className="hidden bg-royal-900 text-white sm:block">
         <div className="container-page flex h-9 items-center justify-between text-[0.8rem]">
           <span className="flex items-center gap-2">
@@ -27,11 +38,11 @@ export async function Header() {
           </span>
           <span className="flex items-center gap-x-3 font-semibold">
             <span className="flex items-center gap-1.5"><PhoneIcon size={14} /> {t.common.emergency} :</span>
-            <a href={telHref(s.emergencyPhone)} className="hover:text-sun-300">{s.emergencyPhone.replace("+225 ", "")}</a>
-            {s.phone2 && <a href={telHref(s.phone2)} className="hover:text-sun-300">{s.phone2.replace("+225 ", "")}</a>}
             <a href={waHref(s.whatsapp)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#7ee2a8] hover:text-sun-300">
               <WhatsAppIcon size={14} /> {waDisplay(s.whatsapp).replace("+225 ", "")}
             </a>
+            <a href={telHref(s.emergencyPhone)} className="hover:text-sun-300">{s.emergencyPhone.replace("+225 ", "")}</a>
+            {s.phone2 && <a href={telHref(s.phone2)} className="hover:text-sun-300">{s.phone2.replace("+225 ", "")}</a>}
           </span>
         </div>
       </div>

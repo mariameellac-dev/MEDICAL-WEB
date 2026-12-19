@@ -157,7 +157,7 @@ export function AdminShell({
   );
 
   return (
-    <div className="admin-ui min-h-dvh bg-[#f4f7fa] text-ink lg:flex">
+    <div className="admin-ui min-h-dvh bg-[#faf6fa] text-ink lg:flex">
       {/* Barre latérale fixe (ordinateur) */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-white lg:flex">
         <div className="flex h-16 shrink-0 items-center border-b border-line px-3">{brand}</div>

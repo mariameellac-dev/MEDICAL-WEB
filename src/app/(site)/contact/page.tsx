@@ -11,9 +11,9 @@ export const generateMetadata = () => pageMetadata("/contact");
 export default async function ContactPage() {
   const s = await getSettings();
   const items = [
+    { href: waHref(s.whatsapp, "Bonjour, je souhaite un renseignement."), label: "WhatsApp", value: waDisplay(s.whatsapp), Icon: WhatsAppIcon, cls: "bg-green-100 text-green-700", external: true },
     { href: telHref(s.phone), label: "Téléphone", value: s.phone, Icon: PhoneIcon, cls: "bg-royal-100 text-royal-700" },
     ...(s.phone2 ? [{ href: telHref(s.phone2), label: "Téléphone 2", value: s.phone2, Icon: PhoneIcon, cls: "bg-royal-100 text-royal-700" }] : []),
-    { href: waHref(s.whatsapp, "Bonjour, je souhaite un renseignement."), label: "WhatsApp", value: waDisplay(s.whatsapp), Icon: WhatsAppIcon, cls: "bg-green-100 text-green-700", external: true },
     { href: `mailto:${s.email}`, label: "Email", value: s.email, Icon: MailIcon, cls: "bg-brand-100 text-brand-700" },
     ...(s.email2 ? [{ href: `mailto:${s.email2}`, label: "Email équipe médicale", value: s.email2, Icon: MailIcon, cls: "bg-brand-100 text-brand-700" }] : []),
     { href: s.mapsUrl, label: "Adresse", value: s.address, Icon: MapPinIcon, cls: "bg-sun-100 text-[#8a6a00]", external: true },

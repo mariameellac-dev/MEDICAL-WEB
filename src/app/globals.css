@@ -290,30 +290,26 @@ dialog.booking-modal[open] {
 }
 
 /* ---------------------------------------------------------------------------------------------
- * Back-office : blanc, bleu médical, vert doux. Les couleurs du site (logo) sont remappées
- * uniquement à l'intérieur de .admin-ui ; le site public garde sa palette.
+ * Back-office aux couleurs du logo : rose magenta (actions, menu actif) et bleu nuit (textes).
+ * L'échelle « med » utilisée par le back-office est remappée uniquement dans .admin-ui :
+ * 50–500 = rose du logo, 600 = magenta, 700–900 = bleu nuit du logo.
  * ------------------------------------------------------------------------------------------- */
 .admin-ui {
-  --color-brand-50: var(--color-med-50);
-  --color-brand-100: var(--color-med-100);
-  --color-brand-200: var(--color-med-200);
-  --color-brand-300: var(--color-med-300);
-  --color-brand-500: var(--color-med-500);
-  --color-brand-600: var(--color-med-600);
-  --color-brand-700: var(--color-med-700);
-  --color-brand-800: var(--color-med-800);
-  --color-royal-50: var(--color-med-50);
-  --color-royal-100: var(--color-med-100);
-  --color-royal-400: var(--color-med-400);
-  --color-royal-500: var(--color-med-500);
-  --color-royal-600: var(--color-med-600);
-  --color-royal-700: var(--color-med-700);
-  --color-royal-900: var(--color-med-900);
-  --color-ink: #16243a;
-  --color-muted: #5d6b7e;
-  --color-line: #e3e9f0;
+  --color-med-50: #fdf2f8;
+  --color-med-100: #fce4ef;
+  --color-med-200: #f9c9dc;
+  --color-med-300: #f0a3c6;
+  --color-med-400: #d6589f;
+  --color-med-500: #c2338c;
+  --color-med-600: #b0287f;
+  --color-med-700: #1e2ba0;
+  --color-med-800: #182284;
+  --color-med-900: #10165a;
+  --color-ink: #1c1b3a;
+  --color-muted: #5b5a73;
+  --color-line: #ebe3ee;
   --radius-card: 0.9rem;
-  --shadow-soft: 0 1px 2px rgb(15 53 85 / 0.05), 0 6px 18px -12px rgb(15 53 85 / 0.18);
+  --shadow-soft: 0 1px 2px rgb(16 22 90 / 0.05), 0 6px 18px -12px rgb(16 22 90 / 0.18);
 }
 .admin-ui .btn { border-radius: 0.65rem; }
 
@@ -326,7 +322,7 @@ dialog.booking-modal[open] {
   padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--color-line); white-space: nowrap;
 }
 .admin-table td { padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
-.admin-table tbody tr:hover td { background: #f8fbfe; }
+.admin-table tbody tr:hover td { background: #fdf7fb; }
 .admin-table tbody tr:last-child td { border-bottom: 0; }
 
 /* Fenêtres modales du back-office */

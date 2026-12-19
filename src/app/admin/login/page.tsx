@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/admin");
   return (
-    <main className="hero-blob flex min-h-dvh items-center justify-center px-4 py-10">
+    <main className="admin-ui hero-blob flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
           <Image src="/images/logo.png" alt="" width={80} height={80} priority />

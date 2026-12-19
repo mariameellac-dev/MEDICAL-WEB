@@ -61,6 +61,9 @@ export default async function HomePage() {
             Urgence médicale ? Médecine générale, maternité et laboratoire vous reçoivent à toute heure, même sans rendez-vous.
           </p>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
+            <a href={waHref(s.whatsapp, "Bonjour, j'ai besoin d'aide.")} target="_blank" rel="noopener noreferrer" className="btn shrink-0 bg-[#25d366] text-white hover:bg-[#1ebe5a]">
+              <WhatsAppIcon size={18} /> {waDisplay(s.whatsapp)}
+            </a>
             <a href={telHref(s.emergencyPhone)} className="btn shrink-0 bg-white text-brand-700 hover:bg-brand-50">
               <PhoneIcon size={18} /> {s.emergencyPhone}
             </a>
@@ -69,9 +72,6 @@ export default async function HomePage() {
                 <PhoneIcon size={18} /> {s.phone2}
               </a>
             )}
-            <a href={waHref(s.whatsapp, "Bonjour, j'ai besoin d'aide.")} target="_blank" rel="noopener noreferrer" className="btn shrink-0 bg-[#25d366] text-white hover:bg-[#1ebe5a]">
-              <WhatsAppIcon size={18} /> {waDisplay(s.whatsapp)}
-            </a>
           </div>
         </div>
       </section>

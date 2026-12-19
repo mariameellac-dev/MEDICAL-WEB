@@ -35,8 +35,8 @@ export function ColumnChart({ data, unit = "rendez-vous", height = 220 }: { data
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Évolution : ${data.map((d) => `${d.label} ${d.value}`).join(", ")}`}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={padL} x2={W} y1={y(t)} y2={y(t)} stroke="#e3e9f0" strokeWidth={1} />
-            <text x={padL - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#5d6b7e">{Math.round(t)}</text>
+            <line x1={padL} x2={W} y1={y(t)} y2={y(t)} stroke="#ebe3ee" strokeWidth={1} />
+            <text x={padL - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#5b5a73">{Math.round(t)}</text>
           </g>
         ))}
         {data.map((d, i) => {
@@ -58,7 +58,7 @@ export function ColumnChart({ data, unit = "rendez-vous", height = 220 }: { data
                 />
               )}
               {i % every === 0 && (
-                <text x={cx} y={H - 8} textAnchor="middle" fontSize="11" fill="#5d6b7e">{d.label}</text>
+                <text x={cx} y={H - 8} textAnchor="middle" fontSize="11" fill="#5b5a73">{d.label}</text>
               )}
             </g>
           );

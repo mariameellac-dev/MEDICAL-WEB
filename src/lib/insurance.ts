@@ -6,19 +6,21 @@ export const INSURERS = [
 ] as const;
 
 export const OTHER_INSURER = "Autre assurance";
+export const NO_INSURANCE = "Sans assurance / Payant";
 
 /**
  * L'assurance déclarée est enregistrée en tête du motif du rendez-vous, sous une forme lisible
- * par le secrétariat et relisible par le programme : « [Assuré : AXA] motif » / « [Non assuré] motif ».
+ * par le secrétariat et relisible par le programme : « [Assuré : AXA] motif » / « [Sans assurance / Payant] motif ».
  */
 export function withInsurance(reason: string | null | undefined, insured: "oui" | "non" | "", insurer: string) {
-  const tag = insured === "oui" ? `[Assuré : ${insurer || "non précisé"}]` : insured === "non" ? "[Non assuré]" : "";
+  const tag = insured === "oui" ? `[Assuré : ${insurer || "non précisé"}]` : insured === "non" ? `[${NO_INSURANCE}]` : "";
   return [tag, (reason ?? "").trim()].filter(Boolean).join(" ") || null;
 }
 
 /** Sépare l'assurance du motif pour l'affichage. */
 export function readInsurance(reason: string | null | undefined): { insurance: string | null; insured: boolean | null; reason: string } {
-  const m = /^\[(Assuré : ([^\]]*)|Non assuré)\]\s*/.exec(reason ?? "");
+  // « Non assuré » : ancienne forme, gardée pour les rendez-vous déjà enregistrés.
+  const m = /^\[(Assuré : ([^\]]*)|Non assuré|Sans assurance \/ Payant)\]\s*/.exec(reason ?? "");
   if (!m) return { insurance: null, insured: null, reason: reason ?? "" };
-  return { insurance: m[2] ? m[2] : "Non assuré", insured: !!m[2], reason: (reason ?? "").slice(m[0].length) };
+  return { insurance: m[2] ? m[2] : NO_INSURANCE, insured: !!m[2], reason: (reason ?? "").slice(m[0].length) };
 }

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function SecretaryLoginPage() {
   if (await getCurrentUser()) redirect("/admin");
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-med-50 via-white to-mint-50 px-4 py-10">
+    <main className="admin-ui flex min-h-dvh items-center justify-center bg-gradient-to-br from-brand-50 via-white to-royal-50 px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
           <Image src="/images/logo.png" alt="" width={72} height={72} priority />

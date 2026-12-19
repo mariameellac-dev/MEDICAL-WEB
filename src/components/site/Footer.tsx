@@ -64,6 +64,11 @@ export async function Footer() {
           <p className="text-sm font-bold tracking-wide text-white uppercase">Contact</p>
           <ul className="mt-3 text-sm">
             <li>
+              <a href={waHref(s.whatsapp)} target="_blank" rel="noopener noreferrer" className="flex min-h-9 items-center gap-2.5 py-1 hover:text-sun-300">
+                <WhatsAppIcon size={18} className="mt-0.5 shrink-0" /> {waDisplay(s.whatsapp)} (WhatsApp)
+              </a>
+            </li>
+            <li>
               <a href={telHref(s.phone)} className="flex min-h-9 items-center gap-2.5 py-1 hover:text-sun-300">
                 <PhoneIcon size={18} className="mt-0.5 shrink-0" /> {s.phone}
               </a>
@@ -75,11 +80,6 @@ export async function Footer() {
                 </a>
               </li>
             )}
-            <li>
-              <a href={waHref(s.whatsapp)} target="_blank" rel="noopener noreferrer" className="flex min-h-9 items-center gap-2.5 py-1 hover:text-sun-300">
-                <WhatsAppIcon size={18} className="mt-0.5 shrink-0" /> {waDisplay(s.whatsapp)} (WhatsApp)
-              </a>
-            </li>
             <li>
               <a href={`mailto:${s.email}`} className="flex min-h-9 min-w-0 items-center gap-2.5 py-1 [overflow-wrap:anywhere] hover:text-sun-300">
                 <MailIcon size={18} className="mt-0.5 shrink-0" /> {s.email}
@@ -102,6 +102,9 @@ export async function Footer() {
           <p className="text-sm font-bold tracking-wide text-white uppercase">Urgences</p>
           <p className="mt-4 text-sm text-white/70">Médecine générale, maternité et laboratoire ouverts 24 h/24 et 7 j/7.</p>
           <div className="mt-4 flex flex-col items-start gap-2">
+            <a href={waHref(s.whatsapp, "Bonjour, j'ai besoin d'aide.")} target="_blank" rel="noopener noreferrer" className="btn btn-sm bg-[#25d366] text-white hover:bg-[#1ebe5a]">
+              <WhatsAppIcon size={15} /> {waDisplay(s.whatsapp)}
+            </a>
             <a href={telHref(s.emergencyPhone)} className="btn btn-sm bg-white text-royal-900 hover:bg-sun-100">
               <PhoneIcon size={15} /> {s.emergencyPhone}
             </a>
@@ -110,9 +113,6 @@ export async function Footer() {
                 <PhoneIcon size={15} /> {s.phone2}
               </a>
             )}
-            <a href={waHref(s.whatsapp, "Bonjour, j'ai besoin d'aide.")} target="_blank" rel="noopener noreferrer" className="btn btn-sm bg-[#25d366] text-white hover:bg-[#1ebe5a]">
-              <WhatsAppIcon size={15} /> {waDisplay(s.whatsapp)}
-            </a>
           </div>
         </div>
       </div>

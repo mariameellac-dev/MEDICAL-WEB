@@ -7,7 +7,7 @@ import { AntiBotFields } from "@/components/site/AntiBotFields";
 import { SlotPicker } from "./SlotPicker";
 import { CalendarIcon, CheckIcon, ChevronLeftIcon, SpecialtyIcon } from "@/components/icons";
 import { t } from "@/i18n";
-import { INSURERS, OTHER_INSURER } from "@/lib/insurance";
+import { INSURERS, NO_INSURANCE, OTHER_INSURER } from "@/lib/insurance";
 
 type Doctor = { id: string; slug: string; name: string; title: string; photo: string | null; duration: number; specialtyIds: string[]; days: string };
 type Specialty = { id: string; slug: string; name: string; icon: string; summary: string };
@@ -343,12 +343,19 @@ function InsuranceFields({ error }: { error?: string }) {
         {(["oui", "non"] as const).map((v) => (
           <label
             key={v}
-            className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 text-base font-semibold transition-colors ${
+            className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-base font-semibold transition-colors ${
               insured === v ? "border-brand-600 bg-brand-50 text-brand-700 ring-1 ring-brand-600" : "border-line bg-white text-royal-900 hover:border-brand-300"
             }`}
           >
             <input type="radio" name="insured" value={v} required checked={insured === v} onChange={() => setInsured(v)} className="size-4 accent-brand-600" />
-            {v === "oui" ? "Oui" : "Non"}
+            {v === "oui" ? (
+              "Oui"
+            ) : (
+              <span className="flex flex-col leading-tight">
+                Non
+                <span className="text-xs font-medium text-muted">{NO_INSURANCE}</span>
+              </span>
+            )}
           </label>
         ))}
       </div>

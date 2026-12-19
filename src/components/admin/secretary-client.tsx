@@ -17,7 +17,7 @@ export type RequestInfo = {
   time: string; // HH:MM
   dateLabel: string; // « mercredi 16 décembre 2026 »
   reason: string;
-  insurance: string | null; // « AXA », « Non assuré » ou null (non renseigné)
+  insurance: string | null; // « AXA », « Sans assurance / Payant » ou null (non renseigné)
   patient: string;
   phone: string;
   phoneLabel: string;
