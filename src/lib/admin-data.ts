@@ -29,7 +29,9 @@ export function toRequestInfo(a: {
   doctor: { title: string; name: string }; specialty?: { name: string } | null; service?: { name: string } | null;
 }) {
   const mins = Math.round((Date.now() - a.createdAt.getTime()) / 60000);
-  const received = mins < 60 ? `il y a ${Math.max(1, mins)} min` : mins < 1440 ? `il y a ${Math.round(mins / 60)} h` : `le ${formatDateShort(a.createdAt)}`;
+  // Date et heure exactes de la demande, avec le délai écoulé quand elle est récente.
+  const at = formatTime(a.createdAt);
+  const received = mins < 60 ? `il y a ${Math.max(1, mins)} min (à ${at})` : mins < 1440 ? `il y a ${Math.round(mins / 60)} h (à ${at})` : `le ${formatDateShort(a.createdAt)} à ${at}`;
   return {
     id: a.id,
     doctorId: a.doctorId,

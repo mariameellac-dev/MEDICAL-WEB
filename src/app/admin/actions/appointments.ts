@@ -12,6 +12,7 @@ import { getSettings } from "@/lib/settings";
 import { formatCiPhone } from "@/lib/phone";
 import { formatDateTime } from "@/lib/time";
 import { STATUS_LABELS } from "@/lib/labels";
+import { readInsurance } from "@/lib/insurance";
 import type { ActionState } from "./types";
 
 const g = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -340,4 +341,43 @@ export async function handleRequestAction(_prev: ActionState, form: FormData): P
     return { error: (e as Error).message };
   }
   return { error: "Action inconnue." };
+}
+
+// ------------------------------------------------------------------ Détail en modale (icône « œil » de la colonne Actions)
+export type AppointmentDetail = {
+  id: string; ref: string; patient: string; phone: string; email: string | null; doctor: string; specialty: string | null;
+  when: string; status: string; statusLabel: string; channel: string; insurance: string | null; reason: string;
+  cancelReason: string | null; createdAt: string; patientId: string | null;
+};
+
+export async function getAppointmentDetailAction(id: string): Promise<{ error: string } | { detail: AppointmentDetail }> {
+  const { ok, user, error } = await checkPerm("appointments");
+  if (!ok) return { error };
+  const a = await db.appointment.findUnique({ where: { id }, include: { doctor: true, specialty: true } });
+  if (!a) return { error: "Rendez-vous introuvable (il a peut-être été supprimé)." };
+  if (user.role === "DOCTOR" && a.doctorId !== user.doctorId) return { error: "Ce rendez-vous ne fait pas partie de votre planning." };
+  const ins = readInsurance(a.reason);
+  return {
+    detail: {
+      id: a.id, ref: a.id.slice(-6).toUpperCase(), patient: `${a.lastName} ${a.firstName}`, phone: formatCiPhone(a.phone), email: a.email,
+      doctor: `${a.doctor.title} ${a.doctor.name}`.trim(), specialty: a.specialty?.name ?? null, when: formatDateTime(a.startAt),
+      status: a.status, statusLabel: STATUS_LABELS[a.status] ?? a.status, channel: a.channel === "ONLINE" ? "Demande du site" : "Saisie secrétariat",
+      insurance: ins.insurance, reason: ins.reason, cancelReason: a.cancelReason, createdAt: formatDateTime(a.createdAt), patientId: a.patientId,
+    },
+  };
+}
+
+// ------------------------------------------------------------------ Suppression définitive (icône « poubelle »)
+export async function deleteAppointmentAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const { ok, user, error } = await checkPerm("appointments");
+  if (!ok) return { error };
+  const id = g(form, "id");
+  const a = await db.appointment.findUnique({ where: { id }, select: { id: true, doctorId: true, status: true } });
+  if (!a) return { error: "Rendez-vous introuvable (déjà supprimé ?)." };
+  if (user.role === "DOCTOR" && a.doctorId !== user.doctorId) return { error: "Ce rendez-vous ne fait pas partie de votre planning." };
+  // Les notifications liées gardent leur trace (appointmentId passe à null) ; le créneau est libéré avec la ligne.
+  await db.appointment.delete({ where: { id } });
+  await audit(user.id, "DELETE", "Appointment", id, `Statut au moment de la suppression : ${STATUS_LABELS[a.status] ?? a.status}`);
+  refresh();
+  return { ok: "Rendez-vous supprimé." };
 }

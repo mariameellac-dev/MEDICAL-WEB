@@ -2,7 +2,9 @@
 // Base Postgres (Prisma Postgres sur Vercel). DATABASE_URL vient de `vercel env pull`.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Les relations (médecin, spécialité…) sont chargées dans la même requête SQL : moins d'allers-retours vers la base.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

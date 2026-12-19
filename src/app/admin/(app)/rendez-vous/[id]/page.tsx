@@ -98,7 +98,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
             {a.cancelReason && (<><dt className="text-muted">Motif d&apos;annulation</dt><dd>{a.cancelReason}</dd></>)}
             {a.arrivedAt && (<><dt className="text-muted">Arrivée</dt><dd>{formatTime(a.arrivedAt)}</dd></>)}
             <dt className="text-muted">Consentement</dt><dd>{a.consent ? "Oui" : "Non renseigné"}</dd>
-            <dt className="text-muted">Créé le</dt><dd>{formatDateTime(a.createdAt)}</dd>
+            <dt className="text-muted">Demande reçue le</dt><dd>{formatDateTime(a.createdAt)}</dd>
           </dl>
         </Panel>
 

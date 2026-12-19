@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { Perm } from "@/lib/permissions";
 import { globalSearchAction, markNotificationsSeenAction, type SearchResults } from "@/app/admin/actions/shell";
+import { LiveRefresh } from "./LiveRefresh";
 import {
   IcArrowRight, IcBell, IcBriefcase, IcCalendarCheck, IcChart, IcDashboard, IcDoctor, IcExternal, IcLayers, IcLog, IcLogout, IcMail,
   IcMenu, IcNews, IcPlanning, IcSearch, IcSeo, IcSettings, IcShield, IcStar, IcUser, IcUsers, IcX,
@@ -194,11 +195,15 @@ export function AdminShell({
           </button>
           <GlobalSearch />
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <span className="hidden items-center gap-1.5 rounded-full bg-mint-50 px-2.5 py-1 text-xs font-semibold text-mint-700 md:flex" title="Les nouvelles demandes et modifications s'affichent automatiquement">
+              <span className="size-2 rounded-full bg-mint-500 motion-safe:animate-pulse" aria-hidden="true" /> En direct
+            </span>
             <Bell items={notifications} />
             <UserMenu user={user} logout={logout} />
           </div>
         </header>
         <main id="contenu" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <LiveRefresh />
       </div>
     </div>
   );

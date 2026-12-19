@@ -195,7 +195,7 @@ export default async function SecretariatPage({ searchParams }: { searchParams: 
           <EmptyState title="Aucun rendez-vous" />
         ) : (
           <table className="admin-table">
-            <thead><tr><th>Réf.</th><th>Patient</th><th>Médecin</th><th>Date</th><th>Heure</th><th>Statut</th><th className="text-right">Actions</th></tr></thead>
+            <thead><tr><th>Réf.</th><th>Patient</th><th>Médecin</th><th>Date du RDV</th><th>Heure</th><th>Demande reçue le</th><th>Statut</th><th className="text-right">Actions</th></tr></thead>
             <tbody>
               {recent.map((a) => (
                 <tr key={a.id} className={a.status === "PENDING" ? "bg-amber-50/50" : ""}>
@@ -204,6 +204,7 @@ export default async function SecretariatPage({ searchParams }: { searchParams: 
                   <td className="whitespace-nowrap">{doc(a.doctor)}</td>
                   <td className="whitespace-nowrap capitalize">{formatDateShort(a.startAt)}</td>
                   <td className="font-semibold tabular-nums">{formatTime(a.startAt)}</td>
+                  <td className="whitespace-nowrap text-muted tabular-nums"><span className="capitalize">{formatDateShort(a.createdAt)}</span> à {formatTime(a.createdAt)}</td>
                   <td><StatusBadge status={a.status} /></td>
                   <td className="whitespace-nowrap text-right">
                     {a.status === "PENDING" && a.startAt > now && (

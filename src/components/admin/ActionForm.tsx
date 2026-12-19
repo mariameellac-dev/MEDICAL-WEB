@@ -108,7 +108,7 @@ export function Modal({
       >
         {open && (
           <ModalCtx.Provider value={{ close: () => setOpen(false) }}>
-            <div className="admin-ui flex h-full max-h-[inherit] flex-col overflow-hidden bg-white shadow-2xl sm:rounded-2xl">
+            <div className="admin-ui flex h-full max-h-[inherit] flex-col overflow-hidden bg-white text-left whitespace-normal shadow-2xl sm:rounded-2xl">
               <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4">
                 <div className="min-w-0">
                   <h2 className="text-lg font-bold text-ink">{title}</h2>

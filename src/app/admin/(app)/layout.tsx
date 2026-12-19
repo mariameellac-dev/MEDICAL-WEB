@@ -16,8 +16,7 @@ const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
 const ago = (d: Date) => `${formatDateShort(d)} à ${formatTime(d)}`;
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireUser();
-  const s = await getSettings();
+  const [user, s] = await Promise.all([requireUser(), getSettings()]);
   const since = user.notifSeenAt ?? daysAgo(7);
   const mine = user.role === "DOCTOR" && user.doctorId ? { doctorId: user.doctorId } : {};
 

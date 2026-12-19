@@ -75,3 +75,20 @@ export async function markAllSeenAction(): Promise<{ ok?: string; error?: string
   revalidatePath("/admin", "layout");
   return { ok: "Notifications marquées comme lues." };
 }
+
+/**
+ * Empreinte légère des données (nombre et dernière modification des rendez-vous, messages, avis).
+ * Interrogée toutes les quelques secondes par le back-office : la page n'est rechargée que si elle change.
+ */
+export async function changeStampAction(): Promise<string | null> {
+  const u = await getCurrentUser();
+  if (!u) return null;
+  // Messages et avis n'ont pas de date de modification : leur nombre par statut suffit à détecter un changement.
+  const [appts, msgs, revs] = await Promise.all([
+    db.appointment.aggregate({ _count: { _all: true }, _max: { updatedAt: true } }),
+    can(u, "messages") ? db.contactMessage.groupBy({ by: ["status"], _count: { _all: true } }) : [],
+    can(u, "content") ? db.review.groupBy({ by: ["status"], _count: { _all: true } }) : [],
+  ]);
+  const byStatus = (rows: { status: string; _count: { _all: number } }[]) => rows.map((r) => `${r.status}:${r._count._all}`).sort().join(",");
+  return [`${appts._count._all}@${appts._max.updatedAt?.getTime() ?? 0}`, byStatus(msgs), byStatus(revs)].join("|");
+}

@@ -2,8 +2,7 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requirePerm } from "@/lib/auth";
-import { getBookingOptions, toRequestInfo } from "@/lib/admin-data";
-import { RequestButton } from "@/components/admin/secretary-client";
+import { getBookingOptions } from "@/lib/admin-data";
 import { formatCiPhone } from "@/lib/phone";
 import { formatDateShort, formatTime, parseYmd, addDays, ymd } from "@/lib/time";
 import { STATUS_LABELS } from "@/lib/labels";
@@ -17,7 +16,6 @@ type SP = Promise<{ du?: string; au?: string; medecin?: string; specialite?: str
 export default async function AppointmentsPage({ searchParams }: { searchParams: SP }) {
   const user = await requirePerm("appointments");
   const sp = await searchParams;
-  const opts = await getBookingOptions(user);
   const quand = sp.quand ?? (sp.du || sp.au ? "periode" : "avenir");
 
   const where: Prisma.AppointmentWhereInput = { anonymizedAt: null };
@@ -28,7 +26,9 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   if (sp.canal === "ONLINE" || sp.canal === "MANUAL") where.channel = sp.canal;
   const du = parseYmd(sp.du ?? "");
   const au = parseYmd(sp.au ?? "");
-  if (quand === "avenir" && !du && !au) where.startAt = { gte: new Date(new Date().setUTCHours(0, 0, 0, 0)) };
+  // Onglet « À valider » : toutes les demandes en attente, quelle que soit la date.
+  if (quand === "avalider") where.status = "PENDING";
+  else if (quand === "avenir" && !du && !au) where.startAt = { gte: new Date(new Date().setUTCHours(0, 0, 0, 0)) };
   else if (quand === "passes" && !du && !au) where.startAt = { lt: new Date() };
   else if (du || au) where.startAt = { ...(du ? { gte: du } : {}), ...(au ? { lt: addDays(au, 1) } : {}) };
   const term = (sp.q ?? "").trim().slice(0, 60);
@@ -38,18 +38,29 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
     where.OR = [{ lastName: ci }, { firstName: ci }, { reason: ci }, ...(digits.length >= 4 ? [{ phone: { contains: digits.slice(-8) } }] : [])];
   }
 
-  const total = await db.appointment.count({ where });
-  const pg = paginate(sp.page, total, 25);
-  const list = await db.appointment.findMany({
-    where,
-    include: { doctor: true, specialty: true, service: true, patient: { select: { id: true, code: true } } },
-    orderBy: { startAt: quand === "passes" ? "desc" : "asc" },
-    skip: pg.skip,
-    take: pg.take,
-  });
+  // Toutes les requêtes partent en même temps (un seul aller-retour vers la base au lieu de quatre).
+  const PER_PAGE = 25;
+  const wanted = Math.max(1, Number(sp.page) || 1);
+  const fetchList = (page: number) =>
+    db.appointment.findMany({
+      where,
+      include: { doctor: true, specialty: true, service: true, patient: { select: { id: true, code: true } } },
+      orderBy: { startAt: quand === "passes" ? "desc" : "asc" },
+      skip: (page - 1) * PER_PAGE,
+      take: PER_PAGE,
+    });
+  const [total, pendingCount, opts, firstTry] = await Promise.all([
+    db.appointment.count({ where }),
+    db.appointment.count({ where: { anonymizedAt: null, status: "PENDING", ...(user.role === "DOCTOR" ? { doctorId: user.doctorId ?? "—" } : {}) } }),
+    getBookingOptions(user),
+    fetchList(wanted),
+  ]);
+  const pg = paginate(sp.page, total, PER_PAGE);
+  // Page demandée au-delà de la dernière : on recharge la dernière page (cas rare).
+  const list = pg.page === wanted ? firstTry : await fetchList(pg.page);
 
   const params = { du: sp.du, au: sp.au, medecin: sp.medecin, specialite: sp.specialite, statut: sp.statut, canal: sp.canal, q: sp.q, quand };
-  const tab = (k: string, label: string) => (
+  const tab = (k: string, label: React.ReactNode) => (
     <Link
       href={`/admin/rendez-vous?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).filter(([, v]) => v)), quand: k, du: "", au: "" })}`}
       className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${quand === k ? "bg-med-600 text-white" : "text-ink/75 hover:bg-med-50"}`}
@@ -77,6 +88,13 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
       {/* Filtres */}
       <div className="no-print card mb-4 p-3">
         <div className="mb-3 flex flex-wrap gap-1">
+          {tab(
+            "avalider",
+            <span className="inline-flex items-center gap-1.5">
+              À valider
+              {pendingCount > 0 && <span className={`rounded-full px-1.5 text-xs ${quand === "avalider" ? "bg-white/25 text-white" : "bg-amber-100 text-amber-900"}`}>{pendingCount}</span>}
+            </span>,
+          )}
           {tab("avenir", "À venir")}
           {tab("passes", "Passés")}
           {tab("tous", "Tous")}
@@ -132,7 +150,7 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Réf.</th><th>Patient</th><th>Téléphone</th><th>Médecin</th><th>Spécialité</th><th>Date</th><th>Heure</th><th>Motif</th><th>Statut</th><th className="text-right">Actions</th>
+                <th>Réf.</th><th>Patient</th><th>Téléphone</th><th>Médecin / service</th><th>Date du RDV</th><th>Heure</th><th>Demande reçue le</th><th>Statut</th><th>Motif</th><th className="sticky right-0 z-[2] text-right shadow-[-8px_0_12px_-10px_rgb(16_22_90/0.25)]">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -144,18 +162,16 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
                     <span className="mt-0.5 flex gap-1"><ChannelBadge channel={a.channel} /></span>
                   </td>
                   <td className="whitespace-nowrap tabular-nums"><a href={`tel:${a.phone}`} className="hover:text-med-700">{formatCiPhone(a.phone)}</a></td>
-                  <td className="whitespace-nowrap">{`${a.doctor.title} ${a.doctor.name}`.trim()}</td>
-                  <td className="whitespace-nowrap text-muted">{a.specialty?.name ?? "—"}</td>
+                  <td className="whitespace-nowrap">
+                    {`${a.doctor.title} ${a.doctor.name}`.trim()}
+                    {a.specialty && a.specialty.name !== a.doctor.name && <span className="block text-xs text-muted">{a.specialty.name}</span>}
+                  </td>
                   <td className="whitespace-nowrap capitalize">{formatDateShort(a.startAt)}</td>
                   <td className="font-semibold tabular-nums">{formatTime(a.startAt)}</td>
-                  <td className="max-w-48 truncate text-muted" title={a.reason ?? ""}>{a.reason ?? "—"}</td>
+                  <td className="whitespace-nowrap text-muted tabular-nums"><span className="capitalize">{formatDateShort(a.createdAt)}</span> à {formatTime(a.createdAt)}</td>
                   <td><StatusBadge status={a.status} /></td>
-                  <td className="whitespace-nowrap text-right">
-                    {a.status === "PENDING" && (
-                      <RequestButton r={toRequestInfo(a)} doctors={opts.doctors} className="mr-1 inline-flex items-center rounded-lg bg-amber-100 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-200">
-                        Traiter
-                      </RequestButton>
-                    )}
+                  <td className="max-w-36 truncate text-muted" title={a.reason ?? ""}>{a.reason ?? "—"}</td>
+                  <td className="sticky right-0 z-[1] whitespace-nowrap bg-white text-right shadow-[-8px_0_12px_-10px_rgb(16_22_90/0.25)]">
                     <AppointmentActions
                       doctors={opts.doctors}
                       a={{ id: a.id, status: a.status, doctorId: a.doctorId, date: ymd(a.startAt), time: formatTime(a.startAt), reason: a.reason ?? "", patient: `${a.lastName} ${a.firstName}`, future: a.startAt > now }}
