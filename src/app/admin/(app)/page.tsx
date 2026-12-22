@@ -44,7 +44,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
       take: 7,
     }),
     db.appointment.findMany({ where: { ...mine, channel: "ONLINE" }, include: { doctor: true }, orderBy: { createdAt: "desc" }, take: 6 }),
-    can(user, "logs") || user.role !== "DOCTOR" ? db.auditLog.findMany({ include: { user: true }, orderBy: { createdAt: "desc" }, take: 8 }) : [],
+    can(user, "logs") || user.role !== "DOCTOR" ? db.auditLog.findMany({ include: { user: true }, orderBy: { createdAt: "desc" }, take: 5 }) : [],
     db.specialty.findMany({ select: { id: true, name: true } }),
   ]);
 
@@ -139,7 +139,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
             <ol className="-my-2 divide-y divide-line">
               {activity.map((l) => (
                 <li key={l.id} className="py-2.5 text-sm">
-                  <p className="text-ink">
+                  <p className="truncate text-ink" title={`${AUDIT_ACTIONS[l.action] ?? l.action} · ${AUDIT_ENTITIES[l.entity] ?? l.entity}${l.details ? ` – ${l.details}` : ""}`}>
                     <span className="font-semibold">{AUDIT_ACTIONS[l.action] ?? l.action}</span> · {AUDIT_ENTITIES[l.entity] ?? l.entity}
                     {l.details && <span className="text-muted"> – {l.details.slice(0, 70)}</span>}
                   </p>

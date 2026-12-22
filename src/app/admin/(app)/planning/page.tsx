@@ -28,8 +28,8 @@ export default async function PlanningPage({ searchParams }: { searchParams: SP 
   const view: View = sp.vue === "jour" || sp.vue === "mois" ? sp.vue : "semaine";
   const date = parseYmd(sp.date ?? "") ?? startOfDay(new Date());
   const pick = doctors.find((d) => d.id === sp.medecin);
-  // La semaine (grille horaire) se lit médecin par médecin ; jour et mois acceptent « tous ».
-  const doctorId = pick ? pick.id : view === "semaine" || user.role === "DOCTOR" ? doctors[0]?.id ?? "" : "tous";
+  // Par défaut : tous les médecins (le médecin connecté ne voit que son planning).
+  const doctorId = pick ? pick.id : user.role === "DOCTOR" ? doctors[0]?.id ?? "" : "tous";
   const doctor = doctors.find((d) => d.id === doctorId);
 
   let from: Date, to: Date;
@@ -93,8 +93,8 @@ export default async function PlanningPage({ searchParams }: { searchParams: SP 
             <>
               <label htmlFor="pl-med" className="sr-only">Médecin</label>
               <select id="pl-med" name="medecin" defaultValue={doctorId} className="input min-h-10 w-auto py-1.5 text-sm">
+                <option value="tous">Tous les médecins</option>
                 {doctors.map((d) => <option key={d.id} value={d.id}>{`${d.title} ${d.name}`.trim()}</option>)}
-                {view !== "semaine" && <option value="tous">Tous les médecins</option>}
               </select>
               <button type="submit" className="btn-outline btn-sm">Afficher</button>
             </>
@@ -103,7 +103,7 @@ export default async function PlanningPage({ searchParams }: { searchParams: SP 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex rounded-lg border border-line bg-white p-0.5 text-sm font-semibold">
             {(["jour", "semaine", "mois"] as View[]).map((v) => (
-              <Link key={v} href={q({ vue: v, medecin: v === "semaine" && doctorId === "tous" ? doctors[0]?.id ?? "" : doctorId })} className={`rounded-md px-3 py-1.5 capitalize ${view === v ? "bg-med-600 text-white" : "text-ink/75 hover:bg-med-50"}`}>
+              <Link key={v} href={q({ vue: v })} className={`rounded-md px-3 py-1.5 capitalize ${view === v ? "bg-med-600 text-white" : "text-ink/75 hover:bg-med-50"}`}>
                 {v}
               </Link>
             ))}
@@ -154,7 +154,7 @@ export default async function PlanningPage({ searchParams }: { searchParams: SP 
           </>
         );
       })()}
-      {view === "semaine" && !doctor && <EmptyState title="Aucun médecin actif" />}
+      {view === "semaine" && !doctor && (doctors.length === 0 ? <EmptyState title="Aucun médecin actif" /> : <WeekAgenda from={from} appts={appts} blocks={blocks} today={today} q={q} />)}
 
       {view === "mois" && <MonthView from={from} to={to} appts={appts} blocks={blocks} q={q} today={today} />}
     </div>
@@ -253,6 +253,52 @@ function DayView({ date, doctor, appts, blocks, free, doctors }: { date: Date; d
         </ol>
       )}
     </div>
+  );
+}
+
+/** Semaine, tous médecins : une colonne par jour avec les rendez-vous (heure, patient, médecin, statut). */
+function WeekAgenda({ from, appts, blocks, today, q }: { from: Date; appts: Appt[]; blocks: Block[]; today: string; q: (o: Record<string, string>) => string }) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(from, i));
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+        {days.map((d) => {
+          const key = ymd(d);
+          const list = appts.filter((a) => ymd(a.startAt) === key && !["CANCELLED", "REFUSED"].includes(a.status));
+          const dayBlocks = blocks.filter((b) => b.startAt < addDays(d, 1) && b.endAt > d);
+          return (
+            <section key={key} className={`card flex min-h-40 flex-col p-2.5 ${key === today ? "ring-2 ring-med-300" : ""}`}>
+              <Link href={q({ vue: "jour", date: key })} className="mb-2 flex items-baseline justify-between gap-2 rounded-md px-1 hover:bg-med-50">
+                <span className="text-sm font-bold text-ink first-letter:uppercase">{new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(d)}</span>
+                <span className="text-xs text-muted">{list.length ? `${list.length} RDV` : ""}</span>
+              </Link>
+              <ul className="space-y-1.5">
+                {dayBlocks.map((b) => (
+                  <li key={b.id} className="rounded-lg bg-amber-50 px-2 py-1.5 text-xs text-amber-900">
+                    {BLOCK_KINDS[b.kind] ?? "Bloqué"}{b.doctor ? ` · ${`${b.doctor.title} ${b.doctor.name}`.trim()}` : " · Toute la clinique"}
+                  </li>
+                ))}
+                {list.map((a) => (
+                  <li key={a.id}>
+                    <Link href={`/admin/rendez-vous/${a.id}`} className="block rounded-lg border border-line bg-white px-2 py-1.5 text-xs hover:border-med-300 hover:bg-med-50">
+                      <span className="flex items-center gap-1.5 font-semibold text-ink">
+                        <span className={`size-2 shrink-0 rounded-full ${STATUS_META[a.status as keyof typeof STATUS_META]?.dot ?? "bg-gray-400"}`} />
+                        {formatTime(a.startAt)}
+                      </span>
+                      <span className="mt-0.5 block truncate font-medium text-ink" title={`${a.lastName} ${a.firstName}`}>{a.lastName} {a.firstName}</span>
+                      <span className="mt-0.5 block truncate text-muted">{a.doctor ? `${a.doctor.title} ${a.doctor.name}`.trim() : a.specialty?.name ?? ""}</span>
+                    </Link>
+                  </li>
+                ))}
+                {list.length === 0 && dayBlocks.length === 0 && <li className="px-1 text-xs text-muted">Aucun rendez-vous</li>}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      <Legend />
+      <p className="mt-1 text-xs text-muted">Choisissez un médecin pour voir ses créneaux libres et déplacer un rendez-vous par glisser-déposer.</p>
+    </>
   );
 }
 
