@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { requirePerm } from "@/lib/auth";
-import { PERMISSIONS, ROLES, ROLE_KEYS, effectivePerms, isRole } from "@/lib/permissions";
+import { ROLES, ROLE_KEYS, isRole } from "@/lib/permissions";
 import { formatDateTime } from "@/lib/time";
 import { AdminHeader, EmptyState, Pill, TableWrap } from "@/components/admin/ui";
 import { ActionForm, Modal, SubmitButton } from "@/components/admin/ActionForm";
@@ -25,9 +25,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     <div>
       <AdminHeader
         title="Utilisateurs et rôles"
-        intro="Un compte individuel par personne, jamais de compte partagé. Chaque modification de rôle ou de droits est enregistrée dans le journal."
+        intro="Ajoutez un compte avec un email, un mot de passe et un rôle. Un compte par personne."
         actions={
-          <Modal trigger={<><IcPlus size={16} /> Ajouter un utilisateur</>} title="Nouvel utilisateur" size="lg">
+          <Modal trigger={<><IcPlus size={16} /> Ajouter un utilisateur</>} title="Nouvel utilisateur">
             <UserForm doctors={docOpts} canSuper={canSuper} />
           </Modal>
         }
@@ -46,11 +46,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           <EmptyState title="Aucun utilisateur" />
         ) : (
           <table className="admin-table">
-            <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Accès</th><th>Dernière connexion</th><th>Statut</th><th className="text-right">Actions</th></tr></thead>
+            <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Dernière connexion</th><th>Statut</th><th className="text-right">Actions</th></tr></thead>
             <tbody>
               {users.map((u) => {
                 const role = isRole(u.role) ? u.role : "SECRETARY";
-                const perms = effectivePerms(role, u.permissions);
                 const locked = role === "SUPERADMIN" && !canSuper;
                 const self = u.id === me.id;
                 return (
@@ -60,16 +59,12 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                       <Pill tone={ROLE_TONE[role]}>{ROLES[role]}</Pill>
                       {u.doctor && <span className="block text-xs text-muted">{`${u.doctor.title} ${u.doctor.name}`.trim()}</span>}
                     </td>
-                    <td className="max-w-xs text-xs text-muted">
-                      {role === "SUPERADMIN" ? "Accès complet" : perms.map((p) => PERMISSIONS[p]).join(" · ")}
-                      {u.permissions && role !== "SUPERADMIN" && <span className="ml-1 font-semibold text-amber-700">(personnalisé)</span>}
-                    </td>
                     <td className="whitespace-nowrap text-sm text-muted">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : "Jamais"}</td>
                     <td>{u.active ? <Pill tone="green">Actif</Pill> : <Pill>Désactivé</Pill>}</td>
                     <td>
                       {!locked && (
                         <div className="flex justify-end gap-1">
-                          <Modal trigger={<><IcEdit size={16} /><span className="sr-only">Modifier {u.name}</span></>} triggerClassName={`${icon} text-med-700`} title={`Modifier ${u.name}`} size="lg">
+                          <Modal trigger={<><IcEdit size={16} /><span className="sr-only">Modifier {u.name}</span></>} triggerClassName={`${icon} text-med-700`} title={`Modifier ${u.name}`}>
                             <UserForm u={u} doctors={docOpts} canSuper={canSuper} isSelf={self} />
                           </Modal>
                           <Modal trigger={<><IcKey size={16} /><span className="sr-only">Réinitialiser le mot de passe</span></>} triggerClassName={`${icon} text-muted`} title="Réinitialiser le mot de passe" description={`Nouveau mot de passe pour ${u.name}.`} size="sm">

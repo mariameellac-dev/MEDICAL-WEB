@@ -34,13 +34,11 @@ export async function loginAction(_prev: { error?: string }, form: FormData) {
     await audit(user?.id ?? null, "LOGIN_FAIL", "User", user?.id ?? null, user ? (user.active ? "Mot de passe incorrect" : "Compte désactivé") : "Compte inconnu");
     return { error: "Email ou mot de passe incorrect." };
   }
-  // Espaces séparés : la secrétaire se connecte par l'espace secrétariat, les autres comptes par l'administration.
+  // Connexion principale (/admin/login) ouverte à tous les comptes, chacun arrive sur son espace.
+  // La page /admin/login/secretariat reste réservée aux comptes secrétariat.
   const secretary = user.role === "SECRETARY";
   if (form.get("space") === "secretariat" && !secretary) {
-    return { error: "Ce compte n'est pas un compte secrétariat. Utilisez la connexion administration." };
-  }
-  if (form.get("space") !== "secretariat" && secretary) {
-    return { error: "Compte secrétariat : connectez-vous depuis l'espace secrétariat (lien en bas de page)." };
+    return { error: "Ce compte n'est pas un compte secrétariat. Utilisez la connexion principale (/admin/login)." };
   }
   await recordLoginAttempt(key, true);
   await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { loginAction } from "../actions/auth";
+import { IcEye, IcEyeOff } from "@/components/admin/icons";
 
 /** Formulaire de connexion. « space » distingue l'espace administration de l'espace secrétariat. */
 export function LoginForm({ space = "admin" }: { space?: "admin" | "secretariat" }) {
@@ -36,15 +37,17 @@ export function LoginForm({ space = "admin" }: { space?: "admin" | "secretariat"
             required
             onKeyUp={onKey}
             onKeyDown={onKey}
-            className="input pr-24"
+            className="input pr-12"
           />
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
             aria-pressed={show}
-            className="absolute inset-y-1 right-1 rounded-lg px-3 text-sm font-semibold text-med-700 hover:bg-med-50"
+            aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            title={show ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            className="absolute inset-y-1 right-1 flex w-10 items-center justify-center rounded-lg text-med-700 hover:bg-med-50 focus-visible:outline-2 focus-visible:outline-med-600"
           >
-            {show ? "Masquer" : "Afficher"}
+            {show ? <IcEyeOff size={20} /> : <IcEye size={20} />}
           </button>
         </div>
         {caps && <p className="mt-1.5 text-sm font-semibold text-amber-700">Attention : la touche Verr. Maj est activée.</p>}

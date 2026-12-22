@@ -34,7 +34,7 @@ export function SpecialtyForm({ s, doctors }: { s?: S; doctors: { id: string; na
       <div><label htmlFor={`sp-s-${k}`} className="label">Adresse (URL)</label><input id={`sp-s-${k}`} name="slug" defaultValue={s?.slug ?? ""} className="input" placeholder="ex. pediatrie" /><p className="hint">/specialites/…</p></div>
       <div className="sm:col-span-2"><label htmlFor={`sp-r-${k}`} className="label">Résumé (cartes)</label><input id={`sp-r-${k}`} name="summary" maxLength={160} defaultValue={s?.summary ?? ""} className="input" /></div>
       <div className="sm:col-span-2"><label htmlFor={`sp-d-${k}`} className="label">Description</label><textarea id={`sp-d-${k}`} name="description" rows={4} defaultValue={s?.description ?? ""} className="input" /></div>
-      <div className="sm:col-span-2"><label htmlFor={`sp-e-${k}`} className="label">Consultations et examens proposés</label><textarea id={`sp-e-${k}`} name="exams" rows={4} defaultValue={s?.exams ?? ""} className="input" /><p className="hint">Un élément par ligne. Les prestations avec durée et tarif se gèrent dans « Services et consultations ».</p></div>
+      <div className="sm:col-span-2"><label htmlFor={`sp-e-${k}`} className="label">Consultations et examens proposés</label><textarea id={`sp-e-${k}`} name="exams" rows={4} defaultValue={s?.exams ?? ""} className="input" /><p className="hint">Un élément par ligne.</p></div>
 
       <div className="grid items-start gap-4 sm:col-span-2 sm:grid-cols-[11rem_1fr]">
         <SpecialtyCover image={s?.image ?? null} icon={s?.icon ?? "stethoscope"} className="aspect-[16/10] rounded-xl" />

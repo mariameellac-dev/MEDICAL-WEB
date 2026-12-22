@@ -2,7 +2,7 @@ import { requirePerm } from "@/lib/auth";
 import { bucketize } from "@/lib/period";
 import { buildReport, type ReportParams } from "@/lib/reports";
 import { AdminHeader, EmptyState, Panel, StatCard, TableWrap } from "@/components/admin/ui";
-import { BarList, ColumnChart } from "@/components/admin/charts";
+import { BarList, DonutChart, LineChart } from "@/components/admin/charts";
 import { PeriodFilter } from "@/components/admin/PeriodFilter";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { IcCalendarCheck, IcCheck, IcDownload, IcUser, IcUsers, IcX } from "@/components/admin/icons";
@@ -61,10 +61,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
         <Panel title="Rendez-vous sur la période (hors annulations)" className="xl:col-span-2">
-          {t.total === 0 ? <EmptyState title="Aucun rendez-vous sur la période" /> : <ColumnChart data={series} />}
+          {t.total === 0 ? <EmptyState title="Aucun rendez-vous sur la période" /> : <LineChart data={series} />}
         </Panel>
         <Panel title="Par spécialité">
-          {r.bySpecialty.length === 0 ? <EmptyState title="Aucune donnée" /> : <BarList data={r.bySpecialty.map((s) => ({ label: s.name, value: s.total }))} />}
+          {r.bySpecialty.length === 0 ? <EmptyState title="Aucune donnée" /> : <DonutChart data={r.bySpecialty.map((s) => ({ label: s.name, value: s.total }))} />}
         </Panel>
       </div>
 

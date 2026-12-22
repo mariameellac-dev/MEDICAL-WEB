@@ -7,7 +7,7 @@ import type { Perm } from "@/lib/permissions";
 import { globalSearchAction, markNotificationsSeenAction, type SearchResults } from "@/app/admin/actions/shell";
 import { LiveRefresh } from "./LiveRefresh";
 import {
-  IcArrowRight, IcBell, IcBriefcase, IcCalendarCheck, IcChart, IcDashboard, IcDoctor, IcExternal, IcLayers, IcLog, IcLogout, IcMail,
+  IcArrowRight, IcBell, IcCalendarCheck, IcChart, IcDashboard, IcDoctor, IcExternal, IcLayers, IcLog, IcLogout, IcMail,
   IcMenu, IcNews, IcPlanning, IcSearch, IcSeo, IcSettings, IcShield, IcStar, IcUser, IcUsers, IcX,
 } from "./icons";
 
@@ -56,32 +56,12 @@ export function AdminShell({
     },
   ];
 
-  // Super administrateur / administrateur : ses menus d'abord, puis l'espace secrétariat dans un bloc séparé.
+  // Super administrateur / administrateur : tableau de bord, puis rendez-vous et patients ; administration en bas.
   const groups: NavGroup[] = role === "SECRETARY" ? secretaryGroups : [
     {
-      title: "Administration",
+      title: "",
       items: [
         { href: "/admin", label: "Tableau de bord", perm: "dashboard", icon: <IcDashboard /> },
-        { href: "/admin/rapports", label: "Rapports et statistiques", perm: "reports", icon: <IcChart /> },
-        { href: "/admin/utilisateurs", label: "Utilisateurs et rôles", perm: "users", icon: <IcShield /> },
-        { href: "/admin/parametres", label: "Paramètres", perm: ["settings", "clinicSettings"], icon: <IcSettings /> },
-        { href: "/admin/journal", label: "Journal d'activité", perm: "logs", icon: <IcLog /> },
-      ],
-    },
-    {
-      title: "Clinique",
-      items: [
-        { href: "/admin/medecins", label: "Médecins", perm: ["doctors", "doctorsView"], icon: <IcDoctor /> },
-        { href: "/admin/specialites", label: "Spécialités", perm: "specialties", icon: <IcLayers /> },
-        { href: "/admin/services", label: "Services et consultations", perm: "services", icon: <IcBriefcase /> },
-      ],
-    },
-    {
-      title: "Site public",
-      items: [
-        { href: "/admin/articles", label: "Actualités", perm: "content", icon: <IcNews /> },
-        { href: "/admin/avis", label: "Avis patients", perm: "content", icon: <IcStar />, badge: counts.reviews },
-        { href: "/admin/referencement", label: "Référencement", perm: "content", icon: <IcSeo /> },
       ],
     },
     {
@@ -93,6 +73,30 @@ export function AdminShell({
         { href: "/admin/notifications", label: "Notifications", perm: "appointments", icon: <IcBell />, badge: counts.unread },
         { href: "/admin/messages", label: "Messages et demandes", perm: "messages", icon: <IcMail />, badge: counts.messages },
         { href: "/admin/satisfaction", label: "Satisfaction patients", perm: "messages", icon: <IcStar /> },
+      ],
+    },
+    {
+      title: "Clinique",
+      items: [
+        { href: "/admin/medecins", label: "Médecins", perm: ["doctors", "doctorsView"], icon: <IcDoctor /> },
+        { href: "/admin/specialites", label: "Spécialités", perm: "specialties", icon: <IcLayers /> },
+      ],
+    },
+    {
+      title: "Site public",
+      items: [
+        { href: "/admin/articles", label: "Actualités", perm: "content", icon: <IcNews /> },
+        { href: "/admin/avis", label: "Avis patients", perm: "content", icon: <IcStar />, badge: counts.reviews },
+        { href: "/admin/referencement", label: "Référencement", perm: "content", icon: <IcSeo /> },
+      ],
+    },
+    {
+      title: "Administration",
+      items: [
+        { href: "/admin/rapports", label: "Rapports et statistiques", perm: "reports", icon: <IcChart /> },
+        { href: "/admin/utilisateurs", label: "Utilisateurs et rôles", perm: "users", icon: <IcShield /> },
+        { href: "/admin/parametres", label: "Paramètres", perm: ["settings", "clinicSettings"], icon: <IcSettings /> },
+        { href: "/admin/journal", label: "Journal d'activité", perm: "logs", icon: <IcLog /> },
       ],
     },
   ];
@@ -108,8 +112,8 @@ export function AdminShell({
         const items = g.items.filter((i) => (Array.isArray(i.perm) ? i.perm : [i.perm]).some((p) => perms.includes(p)));
         if (!items.length) return null;
         return (
-          <div key={g.title} className={g.boxed ? "-mx-1 rounded-xl border border-med-100 bg-med-50/40 px-1 py-2" : ""}>
-            <p className={`mb-1.5 px-3 text-[0.68rem] font-bold tracking-wider uppercase ${g.boxed ? "text-med-700" : "text-muted/80"}`}>{g.title}</p>
+          <div key={g.title || "top"} className={g.boxed ? "-mx-1 rounded-xl border border-med-100 bg-med-50/40 px-1 py-2" : ""}>
+            {g.title && <p className={`mb-1.5 px-3 text-[0.68rem] font-bold tracking-wider uppercase ${g.boxed ? "text-med-700" : "text-muted/80"}`}>{g.title}</p>}
             <ul className="space-y-0.5">
               {items.map((i) => {
                 const on = shown(i.href);

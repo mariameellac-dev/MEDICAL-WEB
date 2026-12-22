@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { can, requirePerm } from "@/lib/auth";
+import { requirePerm } from "@/lib/auth";
 import { AdminHeader, Panel, Pill } from "@/components/admin/ui";
 import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
 import { SpecialtyForm } from "@/components/admin/SpecialtyForm";
 import { deleteSpecialtyAction } from "../../../actions/catalog";
 
 export default async function SpecialtyEditPage({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requirePerm("specialties");
+  await requirePerm("specialties");
   const { id } = await params;
   if (id === "nouveau") redirect("/admin/specialites");
   const [s, doctors] = await Promise.all([
@@ -29,7 +29,7 @@ export default async function SpecialtyEditPage({ params }: { params: Promise<{ 
           <SpecialtyForm s={s} doctors={doctors.map((d) => ({ id: d.id, name: `${d.title} ${d.name}`.trim() }))} />
         </Panel>
         <div className="space-y-5">
-          <Panel title="Prestations" actions={can(user, "services") ? <Link href={`/admin/services?specialite=${s.id}`} className="btn-ghost btn-sm">Gérer</Link> : undefined}>
+          <Panel title="Prestations">
             {s.services.length === 0 ? (
               <p className="text-sm text-muted">Aucune prestation rattachée.</p>
             ) : (

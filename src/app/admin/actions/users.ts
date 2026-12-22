@@ -18,8 +18,11 @@ export async function saveUserAction(_prev: ActionState, f: FormData): Promise<A
   const { ok, user: me, error } = await checkPerm("users");
   if (!ok) return { error };
   const id = g(f, "id");
-  const name = g(f, "name");
   const email = g(f, "email").toLowerCase();
+  // Nom facultatif : à défaut, déduit de l'email (ex. « jean.kouassi@… » → « Jean Kouassi »).
+  const name =
+    g(f, "name") ||
+    email.split("@")[0].replace(/[._-]+/g, " ").trim().replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase());
   const role = g(f, "role");
   const password = String(f.get("password") ?? "");
   const active = id ? f.get("active") === "on" : true;
@@ -36,9 +39,9 @@ export async function saveUserAction(_prev: ActionState, f: FormData): Promise<A
   const perms = custom ? (f.getAll("perms").map(String).filter((p) => p in PERMISSIONS && !ROLE_FORBIDDEN[role].includes(p as Perm)) as Perm[]) : [];
   if (custom && perms.length === 0) return { error: "Cochez au moins une permission." };
   const sameAsRole = custom && perms.length === ROLE_PERMS[role].length && perms.every((p) => ROLE_PERMS[role].includes(p));
-  const permissions = custom && !sameAsRole ? perms.join(",") : "";
-
   const before = id ? await db.user.findUnique({ where: { id } }) : null;
+  // Sans case « Personnaliser » dans le formulaire, on garde les droits existants si le rôle ne change pas.
+  const permissions = f.has("customPerms") ? (custom && !sameAsRole ? perms.join(",") : "") : before && before.role === role ? before.permissions : "";
   if (id && !before) return { error: "Utilisateur introuvable." };
   if (before?.role === "SUPERADMIN" && me.role !== "SUPERADMIN") return { error: "Seul un super administrateur peut modifier ce compte." };
   if (before?.role === "SUPERADMIN" && (role !== "SUPERADMIN" || !active) && (await activeSuperadmins(id)) === 0) {

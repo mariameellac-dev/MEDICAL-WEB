@@ -313,7 +313,9 @@ dialog.booking-modal[open] {
 }
 .admin-ui .btn { border-radius: 0.65rem; }
 
-/* Tableaux du back-office */
+/* Tableaux du back-office – dans la couche « components » pour que les classes utilitaires
+ * (text-right, text-center…) des cellules et des en-têtes l'emportent : titres et chiffres alignés. */
+@layer components {
 .admin-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
 .admin-table th {
   position: sticky; top: 0; z-index: 1;
@@ -324,6 +326,7 @@ dialog.booking-modal[open] {
 .admin-table td { padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
 .admin-table tbody tr:hover td { background: #fdf7fb; }
 .admin-table tbody tr:last-child td { border-bottom: 0; }
+}
 
 /* Fenêtres modales du back-office */
 dialog.admin-modal[open] { animation: modal-in 0.18s ease-out; }
